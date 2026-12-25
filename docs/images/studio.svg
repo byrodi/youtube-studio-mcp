@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="306" viewBox="0 0 1080 306" role="img" aria-labelledby="title description">
+  <title id="title">Which videos got the most views in the last 28 days?</title>
+  <desc id="description">The get_top_videos tool ranks three videos from the sample channel by views. Build a tiny synth leads with 18,420.</desc>
+  <defs>
+    <linearGradient id="red"><stop stop-color="#ff224b"/><stop offset="1" stop-color="#ff745a"/></linearGradient>
+    <linearGradient id="panel" y2=".3"><stop stop-color="#24151c"/><stop offset=".58" stop-color="#131319"/><stop offset="1" stop-color="#191a20"/></linearGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#ffffff" opacity=".14"/></pattern>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif;fill:#fff}
+      .small {fill:#bebec9;font-size:16px;letter-spacing:2px;font-weight:bold}
+      .question {font-size:35px;font-weight:700;letter-spacing:-.9px}
+      .answer {font-size:23px;font-weight:600;letter-spacing:-.4px}
+      .value {font-size:22px;font-weight:600;text-anchor:end;font-variant-numeric:tabular-nums}
+      .tool {font:19px Menlo,Consolas,monospace;fill:#ff979f}
+      @keyframes reveal {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+      @keyframes route {0%{stroke-dashoffset:160} 100%{stroke-dashoffset:0}}
+      @media (prefers-reduced-motion:no-preference) {
+        .bar {animation:reveal 1.05s cubic-bezier(.15,.80,.24,1) .48s both}
+        .second {animation-delay:.63s}
+        .third {animation-delay:.78s}
+        .line {stroke-dasharray:160;animation:route .7s ease-out both}
+      }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1078" height="304" rx="23" fill="url(#panel)" stroke="#343239" stroke-width="2"/>
+  <rect x="384" y="20" width="160" height="264" fill="url(#grid)" opacity=".55"/>
+  <g transform="translate(43,38)">
+    <path d="M7 1h22a6 6 0 0 1 6 6v11a6 6 0 0 1-6 6H14l-9 7v-7a6 6 0 0 1-5-6V7a6 6 0 0 1 7-6Z" fill="#ff204d"/>
+    <path d="M14 6l10 6-10 6Z" fill="white"/>
+    <text class="small" x="49" y="20">ASK YOUR CHANNEL</text>
+  </g>
+  <g class="question">
+    <text x="42" y="115">Which videos got the</text>
+    <text x="42" y="157">most views in the</text>
+    <text x="42" y="199">last 28 days?</text>
+  </g>
+  <g transform="translate(43 235)">
+    <path d="M7 0l-7 6 7 6m14-12 7 6-7 6" fill="none" stroke="#ff617a" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="tool" x="42" y="12">get_top_videos</text>
+  </g>
+  <path class="line" stroke="#ff4563" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M423 153H519m-12-12 12 12-12 12"/>
+  <g transform="translate(559 0)">
+    <text class="small" y="58">SAMPLE CHANNEL</text>
+    <text class="small" x="478" y="58" text-anchor="end">VIEWS</text>
+    <g transform="translate(0 82)">
+      <rect width="79" height="49" rx="8" fill="#ff526d"/>
+      <g transform="translate(14 10) rotate(-7 25 14)">
+        <rect width="51" height="29" rx="3" fill="#271722"/>
+        <path d="M5 8h41v17H5z" fill="#fff0de"/>
+        <path d="M11 8v10m7-10v10m13-10v10m7-10v10" stroke="#271722" stroke-width="4"/>
+        <path d="M5 4h16m16 0h8" stroke="#ff526d" stroke-width="2"/>
+      </g>
+    </g>
+    <g transform="translate(0 151)">
+      <rect width="79" height="49" rx="8" fill="#fac178"/>
+      <rect x="11" y="8" width="22" height="33" rx="3" fill="#271722"/>
+      <circle cx="22" cy="28" r="7" stroke="#fac178" stroke-width="2" fill="none"/>
+      <circle cx="22" cy="15" r="3" fill="#fac178"/>
+      <path d="M41 10v29m8-29v29m8-29v29m8-29v29" stroke="#271722" stroke-width="2"/>
+      <path d="M38 20h6m2 12h6m2-18h6m2 10h6" stroke="#271722" stroke-width="5"/>
+    </g>
+    <g transform="translate(0 220)">
+      <rect width="79" height="49" rx="8" fill="#baacf9"/>
+      <path d="M12 24h7l4-10 5 20 5-28 6 36 6-31 6 24 5-17 4 6h7" fill="none" stroke="#291f40" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(98 0)">
+      <g class="answer">
+        <text y="104">Build a tiny synth</text><text y="173">Inside the studio</text><text y="242">Make a drum loop</text>
+      </g>
+      <g class="value">
+        <text x="380" y="104">18,420</text><text x="380" y="173">12,760</text><text x="380" y="242">8,310</text>
+      </g>
+      <path d="M0 122h380M0 191h380M0 260h380" stroke="#34343e" stroke-width="8"/>
+      <g fill="url(#red)">
+        <rect class="bar" width="380" height="8" y="118" rx="3"/>
+        <rect class="bar second" width="263" height="8" y="187" rx="3"/>
+        <rect class="bar third" width="171.4" height="8" y="256" rx="3"/>
+      </g>
+    </g>
+  </g>
+</svg>

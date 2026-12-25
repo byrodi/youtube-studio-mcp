@@ -1,0 +1,188 @@
+import table from "../operations.json" with { type: "json" };
+import type { Access } from "../auth/store.ts";
+export const operations: Record<
+  string,
+  {
+    access: string;
+    method: string;
+    path: string;
+    params: string[];
+    required: string[];
+    tool: string;
+    body?: string;
+    fields?: string[];
+  }
+> = table;
+export function available(mode: Access) {
+  return Object.keys(operations).filter(
+    (id) =>
+      mode === "full" ||
+      operations[id]?.access === "read" ||
+      operations[id]?.access === mode,
+  );
+}
+export function prepare(
+  id: string,
+  mode: Access,
+  query: Record<string, string>,
+  resource?: Record<string, unknown>,
+) {
+  const route = operations[id];
+  if (
+    !route ||
+    !available(mode).includes(id) ||
+    route.tool !== "channel_operation"
+  )
+    throw new Error(
+      "Unsupported operation for this profile. See describe_operation.",
+    );
+  const { method, params, required, path } = route;
+  if (!!resource !== !!route.body)
+    throw new Error(
+      route.body
+        ? "Supply a " + route.body + " resource."
+        : "This method takes no resource.",
+    );
+  for (const k of required)
+    if (!query[k]) throw new Error("Missing parameter " + k);
+  const host = id.startsWith("reporting.")
+    ? "youtubereporting"
+    : id.startsWith("analytics.")
+      ? "youtubeanalytics"
+      : "youtube";
+  const url = new URL(
+    "https://" +
+      host +
+      ".googleapis.com/" +
+      path.replace(/\{(\w+)\}/g, (_, name) => {
+        const value = query[name];
+        if (!value || !/^[-\w]{1,250}$/.test(value))
+          throw new Error("Invalid path ID.");
+        return value;
+      }),
+  );
+  for (const [k, v] of Object.entries(query)) {
+    if (!params.includes(k))
+      throw new Error("Unsupported query parameter " + k);
+    if (!path.includes("{" + k + "}")) url.searchParams.set(k, v);
+  }
+  if (id === "commentThreads.list") {
+    if (
+      query.moderationStatus &&
+      !["published", "heldForReview"].includes(query.moderationStatus)
+    )
+      throw new Error("Use heldForReview for suspected spam.");
+    if (
+      query.order === "relevance" &&
+      (query.allThreadsRelatedToChannelId ||
+        query.searchTerms ||
+        query.moderationStatus === "heldForReview")
+    )
+      throw new Error("Use time order for this comment query.");
+  }
+  let confirmId: unknown;
+  if (method === "DELETE") confirmId = query.id ?? query.jobId;
+  if (id === "watermarks.unset") confirmId = query.channelId;
+  if (id === "liveChatBans.insert")
+    confirmId = (
+      resource?.snippet as { bannedUserDetails?: { channelId?: string } }
+    )?.bannedUserDetails?.channelId;
+  if (id === "videos.reportAbuse") confirmId = resource?.videoId;
+  if (id === "abuseReports.insert")
+    confirmId = (resource?.subject as { id?: string })?.id;
+  if (
+    id === "liveBroadcasts.transition" ||
+    id === "liveChatMessages.transition"
+  )
+    confirmId = query.id;
+  const confirm =
+    method === "DELETE" ||
+    [
+      "watermarks.unset",
+      "liveChatBans.insert",
+      "videos.reportAbuse",
+      "abuseReports.insert",
+      "liveBroadcasts.transition",
+      "liveChatMessages.transition",
+    ].includes(id);
+  if (
+    confirm &&
+    (typeof confirmId !== "string" || !/^[-\w=]{1,250}$/.test(confirmId))
+  )
+    throw new Error("One target ID is required.");
+  return { url, method, confirmId: confirm ? String(confirmId) : undefined };
+}
+export function downloadUrl(raw: string) {
+  const url = new URL(raw);
+  if (
+    url.origin !== "https://youtubereporting.googleapis.com" ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    !/^\/(?:download\/)?v1\/media\/[-A-Za-z0-9_/.~=%:]+$/.test(url.pathname)
+  )
+    throw new Error("Unexpected report destination.");
+  url.searchParams.set("alt", "media");
+  return url;
+}
+export async function request(
+  url: URL,
+  method: string,
+  bearer: string,
+  signal: AbortSignal,
+  resource?: Record<string, unknown>,
+) {
+  const res = await fetch(url, {
+    method,
+    headers: {
+      Authorization: "Bearer " + bearer,
+      "Content-Type": "application/json",
+    },
+    body: resource ? JSON.stringify(resource) : undefined,
+    redirect: "error",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as {
+      error?: {
+        errors?: { reason?: string }[];
+        details?: { reason?: string }[];
+      };
+    };
+    const reason =
+      data?.error?.details?.find((d) => d.reason)?.reason ??
+      data?.error?.errors?.[0]?.reason;
+    if (reason === "SERVICE_DISABLED")
+      throw new Error(
+        "Enable " +
+          url.host +
+          " in the Google Cloud project for this OAuth client.",
+      );
+    if (reason === "liveStreamingNotEnabled")
+      throw new Error(
+        "Live streaming is disabled for this channel. Check feature eligibility in YouTube Studio.",
+      );
+    throw new Error(
+      "YouTube HTTP " +
+        res.status +
+        (reason && /^[\w.-]+$/.test(reason) ? " (" + reason + ")" : ""),
+    );
+  }
+  return res;
+}
+export async function jsonResult(res: Response) {
+  const text = await res.text();
+  if (!text.trim()) return { ok: true };
+  const scrub = (key: string, value: unknown) =>
+    ["ingestionInfo", "streamName", "downloadUrl", "linkingToken"].includes(key)
+      ? undefined
+      : value;
+  try {
+    return JSON.parse(text, scrub);
+  } catch {
+    return text
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => JSON.parse(line, scrub));
+  }
+}
