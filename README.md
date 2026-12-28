@@ -2,6 +2,8 @@
 
 Manage YouTube channels from a local MCP client on macOS, Windows or Linux. Connect several Google accounts to one server, ask for a channel by handle or ID, and make independent requests in parallel.
 
+![Which videos got the most views in the last 28 days? In the sample channel, Build a tiny synth has 18,420 views, Inside the studio has 12,760 and Make a drum loop has 8,310.](docs/images/studio.svg)
+
 [Install with your assistant](docs/INSTALL.md) · [API coverage](docs/api.md) · [Setup and troubleshooting](docs/setup.md) · [Security](SECURITY.md)
 
 ## Connect your first channel

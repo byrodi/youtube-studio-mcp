@@ -1,80 +1,186 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="306" viewBox="0 0 1080 306" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="320" viewBox="0 0 1080 320" role="img" aria-labelledby="title description">
   <title id="title">Which videos got the most views in the last 28 days?</title>
-  <desc id="description">The get_top_videos tool ranks three videos from the sample channel by views. Build a tiny synth leads with 18,420.</desc>
+  <desc id="description">Sample channel analytics. Build a tiny synth leads with 18,420 views, followed by Inside the studio with 12,760 and Make a drum loop with 8,310.</desc>
   <defs>
-    <linearGradient id="red"><stop stop-color="#ff224b"/><stop offset="1" stop-color="#ff745a"/></linearGradient>
-    <linearGradient id="panel" y2=".3"><stop stop-color="#24151c"/><stop offset=".58" stop-color="#131319"/><stop offset="1" stop-color="#191a20"/></linearGradient>
-    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#ffffff" opacity=".14"/></pattern>
+    <linearGradient id="panel" x1="0" x2="1" y1=".1" y2=".6">
+      <stop stop-color="#341a20"/>
+      <stop offset=".58" stop-color="#1b1519"/>
+      <stop offset="1" stop-color="#161417"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0" cy="0" r=".72">
+      <stop stop-color="#fa4120" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#c93120" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" x2=".28" y1="0" y2="1">
+      <stop stop-color="#ff7845"/>
+      <stop offset="1" stop-color="#ec3027"/>
+    </linearGradient>
+    <linearGradient id="fire">
+      <stop stop-color="#ed3828"/>
+      <stop offset=".57" stop-color="#ff6a3c"/>
+      <stop offset="1" stop-color="#ffbc72"/>
+    </linearGradient>
+    <linearGradient id="amber" x2=".23" y2="1">
+      <stop stop-color="#ffe4a3"/>
+      <stop offset="1" stop-color="#ffa955"/>
+    </linearGradient>
+    <linearGradient id="wine" x1=".8" x2=".2" y2="1">
+      <stop stop-color="#bf3442"/>
+      <stop offset="1" stop-color="#691b37"/>
+    </linearGradient>
+    <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="7.5" cy="7.5" r="1.25" fill="#ffb57d" opacity=".21"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="soft">
+      <ellipse cx="474" cy="160" rx="102" ry="180" fill="url(#fade)"/>
+    </mask>
     <style>
-      text {font-family:Arial,Helvetica,sans-serif;fill:#fff}
-      .small {fill:#bebec9;font-size:16px;letter-spacing:2px;font-weight:bold}
-      .question {font-size:35px;font-weight:700;letter-spacing:-.9px}
-      .answer {font-size:23px;font-weight:600;letter-spacing:-.4px}
-      .value {font-size:22px;font-weight:600;text-anchor:end;font-variant-numeric:tabular-nums}
-      .tool {font:19px Menlo,Consolas,monospace;fill:#ff979f}
-      @keyframes reveal {from {transform:scaleX(0)} to {transform:scaleX(1)}}
-      @keyframes route {0%{stroke-dashoffset:160} 100%{stroke-dashoffset:0}}
+      text {font-family:Arial,Helvetica,sans-serif;fill:#fff6e8}
+      .label {font-size:16px;letter-spacing:2px;font-weight:700;fill:#dfc8bd}
+      .question {font-size:37px;font-weight:700;letter-spacing:-1.1px}
+      .answer,.number {font-size:23px;font-weight:600;letter-spacing:-.4px}
+      .number {text-anchor:end;font-variant-numeric:tabular-nums}
+      .tool {font:20px Menlo,Consolas,monospace;fill:#ffb68f}
+      .lid {transform-origin:6px 34px;transform:rotate(-11deg)}
+      .rays {opacity:0}
+      .key {fill:#fff6de}
+      @keyframes clap {
+        0%,3%,19%,100% {transform:rotate(-11deg)}
+        6.5% {transform:rotate(-26deg)}
+        9%,10.5% {transform:rotate(0)}
+        14.5% {transform:rotate(-15deg)}
+      }
+      @keyframes sparks {
+        0%,8.6%,15%,100% {opacity:0}
+        9.8% {opacity:1}
+        8.6% {transform:translate(-5px,3px)}
+        15% {transform:translate(6px,-3px)}
+      }
+      @keyframes draw {
+        0%,3%,18%,100% {stroke-dashoffset:0;opacity:1}
+        8% {stroke-dashoffset:147;opacity:0}
+        9% {opacity:1}
+      }
+      @keyframes reveal {
+        0%,34%,100% {transform:scaleX(1)}
+        4% {transform:scaleX(1);animation-timing-function:ease-in-out}
+        12%,15% {transform:scaleX(0)}
+      }
+      @keyframes accent {
+        0%,15%,100% {fill:#fff6e8}
+        24% {fill:#ffba76}
+        42% {fill:#fff6e8}
+      }
+      @keyframes keys {
+        0%,16%,26%,100% {fill:#fff6de}
+        19%,23% {fill:#ff7643}
+      }
+      @keyframes fader {
+        0%,21%,42%,100% {transform:translateY(0)}
+        28%,32% {transform:translateY(11px)}
+      }
+      @keyframes beat {
+        0%,25%,33%,42%,100% {transform:scaleY(1)}
+        29%,37% {transform:scaleY(.5)}
+      }
       @media (prefers-reduced-motion:no-preference) {
-        .bar {animation:reveal 1.05s cubic-bezier(.15,.80,.24,1) .48s both}
-        .second {animation-delay:.63s}
-        .third {animation-delay:.78s}
-        .line {stroke-dasharray:160;animation:route .7s ease-out both}
+        .lid {animation:clap 6.4s ease-in-out infinite}
+        .rays {animation:sparks 6.4s ease-out infinite}
+        .arrow {stroke-dasharray:147;animation:draw 6.4s ease-out infinite}
+        .bar {animation:reveal 6.4s cubic-bezier(.22,.78,.26,1) infinite backwards}
+        .number {animation:accent 6.4s ease-in-out infinite}
+        .second {animation-delay:.19s}
+        .third {animation-delay:.38s}
+        .key {animation:keys 6.4s ease-in-out infinite}
+        .next {animation-delay:.17s}
+        .fader {animation:fader 6.4s ease-in-out infinite}
+        .beat {transform-origin:0 27px;animation:beat 6.4s ease-in-out infinite}
       }
     </style>
   </defs>
-  <rect x="1" y="1" width="1078" height="304" rx="23" fill="url(#panel)" stroke="#343239" stroke-width="2"/>
-  <rect x="384" y="20" width="160" height="264" fill="url(#grid)" opacity=".55"/>
-  <g transform="translate(43,38)">
-    <path d="M7 1h22a6 6 0 0 1 6 6v11a6 6 0 0 1-6 6H14l-9 7v-7a6 6 0 0 1-5-6V7a6 6 0 0 1 7-6Z" fill="#ff204d"/>
-    <path d="M14 6l10 6-10 6Z" fill="white"/>
-    <text class="small" x="49" y="20">ASK YOUR CHANNEL</text>
+
+  <rect x="1" y="1" width="1078" height="318" rx="24" fill="url(#panel)" stroke="#503237" stroke-width="2"/>
+  <rect x="2" y="2" width="1076" height="316" rx="23" fill="url(#light)"/>
+  <rect x="372" width="204" height="320" fill="url(#grid)" mask="url(#soft)"/>
+
+  <!-- The top of the project clapperboard pivots on the left hinge. -->
+  <g transform="translate(38 25) scale(.59)">
+    <path fill="url(#body)" d="M6 34h78q6 0 6 6v30q0 20-20 20H26Q6 90 6 70Z"/>
+    <path fill="#aa1930" d="M6 30h13q0 4 5 4h41L6 44Z"/>
+    <g class="lid">
+      <path d="M6 34v-8q0-9 9-9h66q9 0 9 9v4q0 4-4 4Z" fill="#df2228"/>
+      <path d="M12 34 24 17h12L24 34Zm23 0 12-17h12L47 34Zm23 0 12-17h11q.5 0 1 .06L70 34Z" fill="#ffd391"/>
+    </g>
+    <path d="M36 50c0-4 3.8-6 7.2-4l22 12.5c3.4 2 3.4 6 0 8L43.2 79c-3.4 2-7.2 0-7.2-4Z" fill="#fff6de"/>
+    <path class="rays" d="M92 12l5-12M101 20l10-7M103 32h12" stroke="#ffd391" stroke-width="4" stroke-linecap="round"/>
   </g>
+  <text class="label" x="109" y="59">ASK YOUR CHANNEL</text>
   <g class="question">
-    <text x="42" y="115">Which videos got the</text>
-    <text x="42" y="157">most views in the</text>
-    <text x="42" y="199">last 28 days?</text>
+    <text x="41" y="125">Which videos got the</text>
+    <text x="41" y="168">most views in the</text>
+    <text x="41" y="211" style="fill:#ffca91">last 28 days?</text>
   </g>
-  <g transform="translate(43 235)">
-    <path d="M7 0l-7 6 7 6m14-12 7 6-7 6" fill="none" stroke="#ff617a" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="tool" x="42" y="12">get_top_videos</text>
+  <g transform="translate(44 249)">
+    <path d="M0 0l8 7-8 7m13 0h10" stroke="#ff7548" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text class="tool" x="36" y="14">query_analytics</text>
   </g>
-  <path class="line" stroke="#ff4563" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M423 153H519m-12-12 12 12-12 12"/>
-  <g transform="translate(559 0)">
-    <text class="small" y="58">SAMPLE CHANNEL</text>
-    <text class="small" x="478" y="58" text-anchor="end">VIEWS</text>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+    <path d="M428 160h88m-13-13 13 13-13 13" stroke="#633439"/>
+    <path class="arrow" d="M428 160h88l-13-13 13 13-13 13" stroke="url(#fire)"/>
+  </g>
+
+  <g transform="translate(557 0)">
+    <text class="label" y="57">SAMPLE CHANNEL</text>
+    <text class="label" x="481" y="57" text-anchor="end">VIEWS</text>
+
     <g transform="translate(0 82)">
-      <rect width="79" height="49" rx="8" fill="#ff526d"/>
-      <g transform="translate(14 10) rotate(-7 25 14)">
-        <rect width="51" height="29" rx="3" fill="#271722"/>
-        <path d="M5 8h41v17H5z" fill="#fff0de"/>
-        <path d="M11 8v10m7-10v10m13-10v10m7-10v10" stroke="#271722" stroke-width="4"/>
-        <path d="M5 4h16m16 0h8" stroke="#ff526d" stroke-width="2"/>
+      <rect width="86" height="54" rx="10" fill="url(#body)"/>
+      <g transform="translate(13 10) rotate(-8 30 17)">
+        <rect width="60" height="34" rx="5" fill="#391924"/>
+        <path d="M5 11h50v19H5z" fill="#fff6de"/>
+        <path class="key" d="M16 11h9v19h-9z"/>
+        <path class="key next" d="M35 11h9v19h-9z"/>
+        <path d="M15 11v19m10-19v19m10-19v19m10-19v19" stroke="#391924" stroke-width="1.5"/>
+        <path d="M15 11v11m10-11v11m20-11v11" stroke="#391924" stroke-width="5"/>
+        <path d="M6 6h13m22 0h4m5 0h4" stroke="#ff8156" stroke-width="2.6" stroke-linecap="round"/>
       </g>
     </g>
-    <g transform="translate(0 151)">
-      <rect width="79" height="49" rx="8" fill="#fac178"/>
-      <rect x="11" y="8" width="22" height="33" rx="3" fill="#271722"/>
-      <circle cx="22" cy="28" r="7" stroke="#fac178" stroke-width="2" fill="none"/>
-      <circle cx="22" cy="15" r="3" fill="#fac178"/>
-      <path d="M41 10v29m8-29v29m8-29v29m8-29v29" stroke="#271722" stroke-width="2"/>
-      <path d="M38 20h6m2 12h6m2-18h6m2 10h6" stroke="#271722" stroke-width="5"/>
+    <g transform="translate(0 154)">
+      <rect width="86" height="54" rx="10" fill="url(#amber)"/>
+      <rect x="12" y="9" width="25" height="36" rx="4" fill="#391924"/>
+      <circle cx="24.5" cy="31" r="8" fill="none" stroke="#ffbc6a" stroke-width="2"/>
+      <circle cx="24.5" cy="17" r="3" fill="#ffbc6a"/>
+      <path d="M47 12v30m12-30v30m12-30v30" stroke="#391924" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M43 32h8m16-6h8" stroke="#391924" stroke-width="6" stroke-linecap="round"/>
+      <rect class="fader" x="53" y="14" width="12" height="7" rx="3" fill="#b32b25"/>
     </g>
-    <g transform="translate(0 220)">
-      <rect width="79" height="49" rx="8" fill="#baacf9"/>
-      <path d="M12 24h7l4-10 5 20 5-28 6 36 6-31 6 24 5-17 4 6h7" fill="none" stroke="#291f40" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(0 226)">
+      <rect width="86" height="54" rx="10" fill="url(#wine)"/>
+      <g stroke="#ffcf99" stroke-width="4.3" stroke-linecap="round">
+        <path d="M12 25v4m62-4v4M28 22v10m30-10v10"/>
+        <path class="beat" d="M20 17v20m16-26v32m15-25v18m15-22v26"/>
+        <path d="M43 21v12"/>
+      </g>
     </g>
-    <g transform="translate(98 0)">
+
+    <g transform="translate(105 0)">
       <g class="answer">
-        <text y="104">Build a tiny synth</text><text y="173">Inside the studio</text><text y="242">Make a drum loop</text>
+        <text y="105">Build a tiny synth</text>
+        <text y="177">Inside the studio</text>
+        <text y="249">Make a drum loop</text>
       </g>
-      <g class="value">
-        <text x="380" y="104">18,420</text><text x="380" y="173">12,760</text><text x="380" y="242">8,310</text>
-      </g>
-      <path d="M0 122h380M0 191h380M0 260h380" stroke="#34343e" stroke-width="8"/>
-      <g fill="url(#red)">
-        <rect class="bar" width="380" height="8" y="118" rx="3"/>
-        <rect class="bar second" width="263" height="8" y="187" rx="3"/>
-        <rect class="bar third" width="171.4" height="8" y="256" rx="3"/>
+      <text class="number" x="376" y="105">18,420</text>
+      <text class="number second" x="376" y="177">12,760</text>
+      <text class="number third" x="376" y="249">8,310</text>
+      <path d="M4 126h368M4 198h368M4 270h368" stroke="#433135" stroke-width="8" stroke-linecap="round"/>
+      <g fill="url(#fire)">
+        <rect class="bar" width="376" height="8" y="122" rx="4"/>
+        <rect class="bar second" width="260.5" height="8" y="194" rx="4"/>
+        <rect class="bar third" width="169.6" height="8" y="266" rx="4"/>
       </g>
     </g>
   </g>

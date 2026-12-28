@@ -124,6 +124,7 @@ async function bundle(label) {
       "docs/api.md",
       "docs/setup.md",
       "docs/images/avatar.svg",
+      "docs/images/studio.svg",
       "dist/youtube.cjs",
     ]) {
       const path = join(root, f);
