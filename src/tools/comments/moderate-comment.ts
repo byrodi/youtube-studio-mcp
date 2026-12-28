@@ -1,4 +1,3 @@
-import { confirmAction } from "../../lib/confirm.ts";
 import { z } from "zod";
 import { runTool, toolText } from "../../lib/errors.ts";
 import { commentIdSchema } from "../../schemas/common.ts";
@@ -34,11 +33,6 @@ export const registerModerateComment: ToolRegistrar = (server, { clients }) => {
         async () => {
           if (banAuthor && status !== "rejected")
             throw new Error("Banning requires rejection.");
-          if (status === "rejected")
-            await confirmAction(
-              banAuthor ? "Reject comments and ban authors" : "Reject comments",
-              commentIds,
-            );
           await clients.data.comments.setModerationStatus({
             id: commentIds,
             moderationStatus: status,

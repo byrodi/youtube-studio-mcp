@@ -31,5 +31,6 @@ jobs:
           YOUTUBE_STUDIO_KEY="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
           export YOUTUBE_STUDIO_KEY
           npm test
+      - run: npm run smoke
       - run: npm run demo
       - run: npm run demo:resume

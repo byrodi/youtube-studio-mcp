@@ -1,3 +1,4 @@
+import { UploadLimitExceeded } from "./errors.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { identity, type Media } from "./media.ts";
 import { digest, type Checkpoint, type Receipt } from "./checkpoint.ts";
@@ -71,7 +72,20 @@ export async function sendVideo(
   else {
     const init = await send(
       endpoint +
-        "?uploadType=resumable&part=snippet,status&notifySubscribers=" +
+        "?uploadType=resumable&part=" +
+        (Object.keys(metadata)
+          .filter((k) =>
+            [
+              "snippet",
+              "status",
+              "paidProductPlacementDetails",
+              "recordingDetails",
+              "brandPartner",
+              "localizations",
+            ].includes(k),
+          )
+          .join(",") || "snippet,status") +
+        "&notifySubscribers=" +
         notify,
       "POST",
       {
@@ -81,7 +95,7 @@ export async function sendVideo(
       },
       JSON.stringify(metadata),
     );
-    if (!init.ok) throw await apiFailure(init);
+    if (!init.ok) throw await apiFailure(init, true);
     location = checkedLocation(init.headers.get("location"));
     await init.body?.cancel();
     store.save({ metadata: hash, location });
@@ -192,11 +206,13 @@ export async function sendVideo(
     if (seconds > 0) await wait(seconds * 1000);
   }
 }
-async function apiFailure(res: Response) {
+async function apiFailure(res: Response, openingSession = false) {
   const data = (await res.json().catch(() => null)) as {
     error?: { errors?: { reason?: string }[] };
   } | null;
   const reason = data?.error?.errors?.[0]?.reason;
+  if (openingSession && res.status === 400 && reason === "uploadLimitExceeded")
+    throw new UploadLimitExceeded("YouTube HTTP 400 (uploadLimitExceeded)");
   return new Error(
     "YouTube HTTP " +
       res.status +

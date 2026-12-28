@@ -1,4 +1,3 @@
-import { confirmAction } from "../../lib/confirm.ts";
 import { runTool, toolText } from "../../lib/errors.ts";
 import { videoIdSchema } from "../../schemas/common.ts";
 import type { ToolRegistrar } from "../types.ts";
@@ -18,7 +17,6 @@ export const registerDeleteVideo: ToolRegistrar = (server, { clients }) => {
     async ({ videoId }) =>
       runTool(
         async () => {
-          await confirmAction("Permanently delete this video", [videoId]);
           await clients.data.videos.delete({ id: videoId });
           return videoId;
         },

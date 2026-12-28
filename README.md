@@ -1,102 +1,64 @@
-# YouTube Studio MCP
+# <img src="docs/images/avatar.svg" width="40" height="40" align="absmiddle" alt=""> youtube-studio-mcp
 
-Ask your AI assistant which videos bring in subscribers, upload a private cut for review or schedule a release. YouTube Studio MCP connects a local **stdio MCP client** to your channel on **macOS, Windows and Linux**.
+Manage YouTube channels from a local MCP client on macOS, Windows or Linux. Connect several Google accounts to one server, ask for a channel by handle or ID, and make independent requests in parallel.
 
-![Which videos got the most views in the last 28 days? The get_top_videos sample returns Build a tiny synth with 18,420 views, Inside the studio with 12,760 and Make a drum loop with 8,310.](docs/images/studio.svg)
+[Install with your assistant](docs/INSTALL.md) · [API coverage](docs/api.md) · [Setup and troubleshooting](docs/setup.md) · [Security](SECURITY.md)
 
-[Quick start](#quick-start) · [Connect a channel](#connect-a-channel) · [Client setup](#client-setup) · [Workflows](#workflows) · [API coverage](docs/api.md) · [Security](SECURITY.md)
+## Connect your first channel
 
-## Quick start
+Ask your assistant to connect a YouTube channel. The local wizard walks you through creating your own Google Cloud project, enabling the APIs and choosing a Desktop app JSON file. If you already have that file, choose it directly. Keep credentials out of chat.
 
-Install Git and [Node.js 24 or later](https://nodejs.org/en/download) with npm. Try the sample channel without a Google account.
+Choose the permissions, sign in with Google and check the email and channel before confirming. Reuse this Desktop app for every additional channel. Add each channel through Google consent, even when two channels share an email. The wizard closes after authorization.
 
-```sh
-git clone https://github.com/byrodi/youtube-studio-mcp.git
-cd youtube-studio-mcp
-npm ci --ignore-scripts
-npm run build
-npm run demo
-```
-
-The [demo client](examples/channel.mjs) starts a local MCP server, calls `get_top_videos` over stdio and prints the three videos above. Only the Google responses are simulated. The process exits on its own.
-
-To try the same question in your assistant, point a local MCP entry at `node` with the absolute path to `examples/channel.mjs` and `--serve` as arguments. This sample server offers one tool and never contacts YouTube.
-
-## Connect a channel
-
-Choose the smallest access level that fits your workflow. The server exposes tools based on the profile you authorize.
-
-| Access | Tools | What the assistant can do |
-| --- | ---: | --- |
-| `read` · default | 15 | Inspect videos and playlists, query analytics and download available reports locally |
-| `publish` | 17 | Also upload or schedule new videos and set video thumbnails |
-| `full` | 38 | Also edit existing content, manage comments, captions, branding, playlists, live streams and report jobs, and request revenue and membership data |
-
-**Full access includes video deletion.** The server has no operation to delete a channel. Selected destructive actions require a local dialog. Other writes, including public uploads and replies, can take effect immediately.
-
-1. In your own [Google Cloud project](https://console.cloud.google.com/projectcreate), enable [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com). Enable [YouTube Reporting API](https://console.cloud.google.com/apis/library/youtubereporting.googleapis.com) for bulk CSV reports.
-2. Configure [Google Auth Platform](https://console.cloud.google.com/auth/overview) with the [scopes for your access level](docs/setup.md#google-permissions). For personal testing, choose External, add your account as a test user and create a **Desktop app** OAuth client.
-3. Save the downloaded JSON outside this repository. Replace the sample path below, authorize the intended channel in your browser and check its ID in the terminal.
-
-```sh
-npm run auth -- "/path/to/desktop-client.json" --access read
-npm run status
-```
-
-To change permissions later, run `npm run auth -- --access publish` or `npm run auth -- --access full`. Restart your MCP client after each login. See [setup](docs/setup.md) for separate channels, headless hosts and expired grants.
-
-## Client setup
-
-Run one command in the project directory. Merge the output into your client's local configuration, keeping any existing server entries. These commands print absolute paths and profile settings. Credentials stay out of the generated text.
-
-| Client | Generate configuration | Destination |
-| --- | --- | --- |
-| Codex | `node dist/youtube.cjs config codex` | `~/.codex/config.toml` |
-| [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) | `node dist/youtube.cjs config vscode` | User `mcp.json`, under `servers` |
-| Claude Desktop, [Cursor](https://cursor.com/docs/context/mcp) and other `mcpServers` clients | `node dist/youtube.cjs config` | Client JSON, under `mcpServers` |
-
-For other local clients, launch Node directly with the absolute path to `dist/youtube.cjs` followed by `serve`. The client owns the process and closes stdin to stop it. Give large uploads enough time to finish.
-
-Open a new conversation and ask the assistant to **run `youtube_status` with `verify: true` and show the channel and access level**. This checks live permissions. The terminal status command reads the local profile.
-
-## Workflows
-
-| Ask your assistant | Useful tools |
+| Access | What it allows |
 | --- | --- |
-| Which videos gained the most subscribers over the last 28 days? | `get_top_videos`, `get_video_performance` |
-| Compare search and suggested traffic for those videos. | `get_traffic_sources`, `query_analytics_raw` |
-| Draft replies to held comments and wait for my review. | `list_comment_threads`, `list_comment_replies` |
-| Add French subtitles and translate the title without removing other languages. | `upload_caption`, `update_caption`, `set_localizations` |
-| Set a square cover and mark the playlist as a podcast. | `set_playlist_image`, `update_playlist` |
-| List upcoming broadcasts and check live chat. | `describe_operation`, `channel_operation` |
-| Save the latest available daily activity report as CSV. | `channel_operation`, `download_report` |
+| `read` | Read channel data, videos and playlists, query Analytics and download available reports. |
+| `publish` | Also upload or schedule new videos and set thumbnails. |
+| `full` | Also change existing content, manage comments, captions, posts, playlists, branding, broadcasts and report jobs, and request revenue data. Membership access is optional. |
 
-### Upload a video
+The server uses your [client's existing settings](docs/setup.md#tool-calls). It has no confirmation step for tool calls. With a `full` channel grant, deleting a video can take effect immediately. There is no channel deletion operation.
 
-Use `publish` or `full`. Create the `inbox` directory shown by `npm run status` and put a regular video file directly inside it. The default is `~/Movies/YouTube` on macOS and `~/Videos/YouTube` on Windows and Linux.
+## Choose a channel in each request
 
-> Upload synth.mp4 as “Build a tiny synth” to the verified channel. Keep it private. This video is not made for kids. Leave subscriber notifications off and give me the video ID.
+- “Show my connected channels grouped by Google account.”
+- “Compare views for @north and @south in the last 28 days. Use separate queries.”
+- “On @north, rename video abc12345678 to Spring Session. Keep the description and tags.”
+- “Show the held comments on @south. Draft replies here for me to review.”
 
-This sends the file to YouTube. Choose the correct audience for your video. `upload_video` requires an explicit `madeForKids` value and defaults to private visibility with notifications off. To schedule a release, include a future `publishAt` timestamp with a time zone and use private visibility. Check processing with `get_video_details` and `includeProcessing: true`.
+`list_accounts` groups connections by email. `list_channels` returns IDs, handles, titles and access levels. Use the `channel` argument with a channel ID, @handle, channel URL or unique title. With exactly one connection, omit it. Specify `account` as well if a channel is connected under two emails. There is no global selection. Use one call per destination.
 
-If the transfer stops, repeat the same request with the unchanged file. The server asks YouTube where to resume. After success, repeating the request returns the saved video ID. Run `npm run demo:resume` to test interruption and recovery with a temporary file and simulated responses.
+## Tools
 
-## API coverage
+The [method table](docs/api.md) lists 98 API operations across Data v3, Live Streaming, Analytics v2 and Reporting v1, including five [Posts pilot methods](https://developers.google.com/youtube/data/reference/rest/v3/posts/list). Google project approval, channel eligibility and [quotas](https://developers.google.com/youtube/data/determine_quota_cost) still apply. Website-only Studio features and partner delegation are outside the creator API surface here.
 
-[Explore the method table](docs/api.md) for YouTube Data v3, including Live Streaming, Analytics v2 and Reporting v1. The server maps **93 of 99 methods** in the checked catalogs. Six exclusions are documented there. Channel eligibility, [quotas](https://developers.google.com/youtube/data/determine_quota_cost) and Google permissions still apply. Some Studio features have no public creator API.
+Use `list_operations` to discover methods, `describe_operation` for the parameters and `execute_operation` for a direct call. Named tools take the same query parameters at the top level. Both paths check the same permissions and verify the live channel.
 
-Use `describe_operation` to find the appropriate tool. For example, inspect `liveBroadcasts.list` before sending these arguments to `channel_operation`.
+For example, call `query_analytics` with
 
 ```json
 {
-  "operation": "liveBroadcasts.list",
-  "query": { "part": "id,snippet,status", "broadcastStatus": "upcoming" }
+  "channel": "@north",
+  "startDate": "2026-03-01",
+  "endDate": "2026-03-31",
+  "metrics": "views,estimatedMinutesWatched",
+  "dimensions": "video",
+  "sort": "-views",
+  "maxResults": 10
 }
 ```
 
-## Development
+To change only a title, call `update_video` with
 
-Run `npm run build` and `npm test` for the local suite. Run `npm run api:check` to compare the bundled method table with Google's current Discovery documents. [Setup and troubleshooting](docs/setup.md) covers storage and platform requirements.
+```json
+{
+  "channel": "@north",
+  "resource": { "id": "abc12345678", "snippet": { "title": "Spring Session" } }
+}
+```
+
+The equivalent `execute_operation` input adds `"operation": "videos.update"`. Put URL parameters in `query`. The server reads existing writable fields before a partial update to avoid clearing unrelated metadata.
+
+`upload_video` takes a local `filePath`, `title` and an explicit `madeForKids` boolean. Defaults are private visibility and no subscriber notifications. For scheduling, set a future `publishAt` timestamp with a time zone and use private visibility. Retry an interrupted transfer with the same file and arguments. Completed transfers return the saved receipt. A new copy of the file can start a new upload.
 
 [Issues](https://github.com/byrodi/youtube-studio-mcp/issues) · [Report a vulnerability privately](SECURITY.md) · [MIT license](LICENSE)
 

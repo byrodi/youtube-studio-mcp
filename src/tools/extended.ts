@@ -2,7 +2,6 @@ import { z } from "zod";
 import { credentials, privateDir, stateDir } from "../auth/store.ts";
 import { googleClient } from "../auth/oauth.ts";
 import { runTool, toolJson } from "../lib/errors.ts";
-import { confirmAction } from "../lib/confirm.ts";
 import { media, type Media } from "../lib/media.ts";
 import {
   operations,
@@ -20,9 +19,9 @@ export { operations };
 
 export const registerExtended: ToolRegistrar = (
   server,
-  { profile, clients },
+  { profile, clients, restrictDirectWrites },
 ) => {
-  const mode = profile?.access ?? "read",
+  const mode = restrictDirectWrites ? "read" : (profile?.access ?? "read"),
     ids = available(mode);
   const list = ids.filter((id) => operations[id]?.tool === "channel_operation");
   async function bearer() {
@@ -66,13 +65,7 @@ export const registerExtended: ToolRegistrar = (
     },
     async ({ operation, query, resource }, ctx) =>
       runTool(async () => {
-        const { url, method, confirmId } = prepare(
-          operation,
-          mode,
-          query,
-          resource,
-        );
-        if (confirmId) await confirmAction(operation, [confirmId]);
+        const { url, method } = prepare(operation, mode, query, resource);
         return jsonResult(
           await request(
             url,

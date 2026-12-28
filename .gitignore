@@ -26,3 +26,6 @@ profile.json
 *.enc
 *.csv
 client*.json
+
+accounts.json
+accounts.lock*

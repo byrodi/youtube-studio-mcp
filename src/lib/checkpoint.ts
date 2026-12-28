@@ -18,29 +18,30 @@ export type Receipt = {
 };
 export type State =
   { metadata: string; location: string } | { metadata: string; done: Receipt };
-export type Checkpoint = {
-  load: () => State | undefined;
-  save: (s: State) => void;
+export type Checkpoint<S = State> = {
+  load: () => S | undefined;
+  save: (s: S) => void;
 };
 export const digest = (s: string) =>
   createHash("sha256").update(s).digest("hex");
 
-export async function locked<T>(
+export async function locked<T, S = State>(
   id: string,
   key: Buffer,
-  use: (store: Checkpoint) => Promise<T>,
+  use: (store: Checkpoint<S>) => Promise<T>,
   dir = stateDir,
+  busyMessage = "Upload busy or lock unavailable. Retry later.",
 ) {
   privateDir(dir);
   const path = join(dir, digest(id));
-  // The OS releases SQLite's lock even if the server is killed mid-transfer.
+  // The OS releases SQLite's lock even if the server exits unexpectedly.
   const { DatabaseSync } = await import("node:sqlite");
   const lock = new DatabaseSync(path + ".lock");
   try {
     try {
       lock.exec("BEGIN EXCLUSIVE");
     } catch {
-      throw new Error("Upload busy or lock unavailable. Retry later.");
+      throw new Error(busyMessage);
     }
     return await use({
       load() {
@@ -63,7 +64,7 @@ export async function locked<T>(
             decipher.update(data.subarray(28)),
             decipher.final(),
           ]).toString(),
-        ) as State;
+        ) as S;
       },
       save(state) {
         const iv = randomBytes(12);

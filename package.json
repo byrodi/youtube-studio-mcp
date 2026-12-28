@@ -1,6 +1,6 @@
 {
   "name": "youtube-studio-mcp",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "build": "npm run typecheck && node build.mjs",
+    "setup": "node dist/youtube.cjs setup",
+    "smoke": "node scripts/smoke.mjs",
+    "package": "npm run build && node scripts/package.mjs",
     "demo": "node examples/channel.mjs",
     "start": "node dist/youtube.cjs serve",
     "auth": "node dist/youtube.cjs auth",
@@ -46,6 +49,9 @@
   "files": [
     "dist/youtube.cjs",
     "docs/api.md",
+    "docs/INSTALL.md",
+    "docs/setup.md",
+    "docs/images/avatar.svg",
     "SECURITY.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES"

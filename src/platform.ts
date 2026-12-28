@@ -21,6 +21,11 @@ const base = mac
   : windows
     ? absolute(process.env.LOCALAPPDATA, join(homedir(), "AppData", "Local"))
     : absolute(process.env.XDG_STATE_HOME, join(homedir(), ".local", "state"));
+// Separate namespace from both v1 and the personal installation.
+export const studioRoot = absolute(
+  process.env.YOUTUBE_STUDIO_HOME,
+  join(base, "youtube-studio-mcp", "v2"),
+);
 export const stateDir = join(
   base,
   "YouTube Studio MCP",

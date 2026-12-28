@@ -72,7 +72,9 @@ const full = [
   registerSetLocalizations,
 ];
 export function registerAllTools(server: McpServer, ctx: ToolContext) {
-  const mode = ctx.profile?.access ?? "read";
+  const mode = ctx.restrictDirectWrites
+    ? "read"
+    : (ctx.profile?.access ?? "read");
   for (const register of read) register(server, ctx);
   if (mode !== "read") for (const register of publish) register(server, ctx);
   if (mode === "full") for (const register of full) register(server, ctx);

@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connect a channel · youtube-studio-mcp</title>
+    <link rel="icon" type="image/svg+xml" href="__STUDIO_ICON__" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --bg: #f4f3ef;
+        --sheet: #fffffd;
+        --ink: #221f21;
+        --muted: #666267;
+        --line: #dedbd8;
+        --soft: #f8f7f4;
+        --hot: #b12d1a;
+        --btn: #242123;
+        --btnInk: #fff;
+        --focus: #2262c3;
+        --select: #fff3ec;
+        --ok: #20774d;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --bg: #141415;
+        --sheet: #212122;
+        --ink: #f7f5ef;
+        --muted: #bcb9b7;
+        --line: #464546;
+        --soft: #29282a;
+        --hot: #ff997e;
+        --btn: #f7f3ed;
+        --btnInk: #191719;
+        --focus: #83baff;
+        --select: #422b27;
+        --ok: #72d9a8;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      a,
+      input,
+      select {
+        font: inherit;
+        accent-color: var(--hot);
+        color: inherit;
+        touch-action: manipulation;
+      }
+      button,
+      a,
+      select,
+      label {
+        cursor: pointer;
+      }
+      a,
+      button {
+        transition:
+          background 0.16s,
+          opacity 0.16s,
+          border-color 0.16s;
+      }
+      button {
+        border: none;
+        background: none;
+        padding: 0;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: progress;
+      }
+      a {
+        text-decoration: none;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      p,
+      ol,
+      fieldset {
+        margin: 0;
+        padding: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 3vw, 39px);
+        line-height: 1.08;
+        letter-spacing: -0.045em;
+        font-weight: 720;
+        outline: none;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.3;
+        letter-spacing: -0.035em;
+      }
+      p {
+        color: var(--muted);
+        font-size: 15px;
+        text-wrap: pretty;
+      }
+      b,
+      strong {
+        font-weight: 620;
+        color: var(--ink);
+      }
+      small,
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      .frame {
+        width: min(100% - 72px, 976px);
+        margin: auto;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 38px 0;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        margin-bottom: 20px;
+      }
+      .brand {
+        font-size: 18px;
+        font-weight: 660;
+        letter-spacing: -0.045em;
+        gap: 9px;
+      }
+      .symbol {
+        height: 36px;
+        width: 36px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      .symbol:hover,
+      .secondary:hover {
+        background: var(--soft);
+        border-color: var(--muted);
+      }
+      .dark .moon,
+      html:not(.dark) .sun {
+        display: none;
+      }
+      main {
+        border-radius: 26px;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 37% 1fr;
+        background: var(--sheet);
+        box-shadow:
+          0 10px 38px #21151209,
+          0 1px 3px #2017170b;
+        outline: 1px solid #0001;
+        min-height: 550px;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #391b21;
+        color: #fff4df;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      ol {
+        list-style: none;
+        padding: 40px 36px 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-weight: 560;
+        font-size: 15px;
+        position: relative;
+        letter-spacing: -0.01em;
+        color: #d6b7b2;
+      }
+      li + li {
+        margin-top: 22px;
+      }
+      li + li:before {
+        content: "";
+        position: absolute;
+        top: -20px;
+        left: 15px;
+        height: 18px;
+        border-left: 1px dashed #9b645c;
+      }
+      li span {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid #975e5c;
+        display: grid;
+        place-items: center;
+        font:
+          13px ui-monospace,
+          Menlo,
+          monospace;
+      }
+      li[aria-current],
+      li.complete {
+        color: #fff7ec;
+      }
+      li[aria-current] span {
+        color: #311c1d;
+        background: #ffb48c;
+        border-color: transparent;
+        font-weight: bold;
+      }
+      li.complete span {
+        border-color: #ffb48c;
+        color: #ffb48c;
+      }
+      .art {
+        width: 100%;
+        margin-top: 12px;
+        margin-bottom: -1px;
+      }
+      .content {
+        align-self: center;
+        min-width: 0;
+        padding: 44px clamp(36px, 4.2vw, 64px);
+        overflow-wrap: anywhere;
+      }
+      .lead {
+        margin: 14px 0 26px;
+        font-size: 16px;
+      }
+      .action,
+      .secondary,
+      .link {
+        min-height: 49px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 15px;
+        line-height: 1.3;
+        font-weight: 590;
+        letter-spacing: -0.012em;
+      }
+      .action,
+      .secondary {
+        padding: 10px 19px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+      }
+      .action {
+        background: var(--btn);
+        color: var(--btnInk);
+        width: 100%;
+      }
+      .action:hover {
+        opacity: 0.86;
+      }
+      .secondary {
+        border-color: var(--line);
+      }
+      .link {
+        color: var(--hot);
+        min-height: 42px;
+      }
+      .link:hover {
+        text-decoration: underline;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 13px;
+        letter-spacing: -0.01em;
+        margin: 24px 0 18px;
+      }
+      .divider:after,
+      .divider:before {
+        content: "";
+        height: 1px;
+        background: var(--line);
+        flex: 1;
+      }
+      .drop {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background: var(--soft);
+        border: 1.5px dashed var(--line);
+        border-radius: 14px;
+        padding: 20px 10px;
+        gap: 3px;
+        font-size: 15px;
+      }
+      .drop svg {
+        color: var(--hot);
+        margin-bottom: 6px;
+      }
+      .drop:hover,
+      .drop.over {
+        border-color: var(--hot);
+        background: var(--select);
+      }
+      footer {
+        margin-top: 19px;
+        color: var(--muted);
+        font-size: 12px;
+        justify-content: center;
+        gap: 7px;
+      }
+      #notice {
+        background: var(--select);
+        border-left: 3px solid var(--hot);
+        padding: 11px 14px;
+        margin: 0 0 18px;
+        color: var(--hot);
+        font-size: 14px;
+        outline: none;
+      }
+      #guide .row {
+        margin-bottom: 9px;
+      }
+      #guide h1 {
+        font-size: 30px;
+      }
+      #guide .lead {
+        margin: 12px 0 15px;
+      }
+      .steps {
+        display: flex;
+        gap: 5px;
+        margin: 8px 0 24px;
+      }
+      .steps button {
+        height: 5px;
+        background: var(--line);
+        border-radius: 6px;
+        flex: 1;
+        cursor: default;
+      }
+      .steps .active {
+        background: var(--hot);
+      }
+      .links {
+        display: grid;
+        gap: 8px;
+        margin: 15px 0;
+      }
+      .links a {
+        justify-content: space-between;
+        min-height: 43px;
+        font-size: 14px;
+      }
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 22px;
+      }
+      .nav button {
+        flex: 1;
+      }
+      .nav .secondary {
+        flex: 0 1 auto;
+      }
+      #finalPicker:not(:empty) {
+        margin-top: 14px;
+      }
+      #guide .drop {
+        padding: 13px;
+        flex-direction: row;
+        gap: 10px;
+      }
+      #guide .drop svg {
+        margin: 0;
+        width: 22px;
+      }
+      details {
+        margin: 0 0 15px;
+      }
+      summary {
+        font-size: 14px;
+        color: var(--hot);
+        cursor: pointer;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      details a {
+        color: var(--hot);
+        text-decoration: underline;
+      }
+      label,
+      fieldset {
+        border: 0;
+        min-width: 0;
+      }
+      label.choice {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-radius: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        margin: 8px 0;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+      label:has(input:checked).choice {
+        border-color: var(--hot);
+        background: var(--select);
+      }
+      label:hover.choice {
+        border-color: var(--muted);
+      }
+      input {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        margin: 0;
+      }
+      label small {
+        display: block;
+        margin-top: 2px;
+      }
+      .member {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        padding: 5px 0;
+      }
+      #signin .action {
+        margin-top: 16px;
+      }
+      #signin .lead {
+        margin-bottom: 16px;
+      }
+      #signin .row {
+        font-size: 13px;
+        margin-top: 8px;
+        color: var(--muted);
+      }
+      #signin .link {
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      select {
+        font-size: 15px;
+        border: 1px solid var(--line);
+        background: var(--soft);
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+      .box {
+        padding: 18px;
+        border-radius: 13px;
+        border: 1px solid var(--line);
+        margin: 14px 0 18px;
+        background: var(--soft);
+      }
+      .box p {
+        margin-top: 5px;
+      }
+      code {
+        font:
+          12px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      #success {
+        color: var(--ok);
+        margin-bottom: 22px;
+      }
+      @media (max-width: 800px) {
+        .frame {
+          width: min(100% - 36px, 600px);
+          padding: 22px 0;
+          justify-content: safe center;
+        }
+        main {
+          grid-template-columns: 1fr;
+          min-height: 0;
+          border-radius: 20px;
+        }
+        header {
+          margin-bottom: 16px;
+        }
+        ol {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 18px 22px;
+        }
+        li {
+          font-size: 13px;
+          gap: 7px;
+        }
+        li + li {
+          margin: 0;
+        }
+        li + li:before {
+          display: none;
+        }
+        li span {
+          height: 25px;
+          width: 25px;
+          font-size: 12px;
+        }
+        .art {
+          display: none;
+        }
+        .content {
+          padding: 36px 30px;
+        }
+        .action,
+        .secondary {
+          min-height: 51px;
+        }
+      }
+      @media (max-width: 480px) {
+        .frame {
+          width: 100%;
+          padding: 14px 12px;
+        }
+        header {
+          padding: 0 4px;
+          margin-bottom: 12px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .content {
+          padding: 31px 21px;
+        }
+        .lead {
+          font-size: 15px;
+          margin-bottom: 22px;
+        }
+        .divider {
+          margin: 21px 0 16px;
+        }
+        .drop {
+          padding: 24px 10px;
+        }
+        footer {
+          margin: 16px auto;
+          text-align: center;
+          max-width: 90%;
+        }
+        ol {
+          gap: 4px;
+          padding: 16px 18px;
+        }
+        li {
+          font-size: 12px;
+          gap: 5px;
+        }
+        .nav {
+          gap: 9px;
+        }
+        .nav button {
+          padding: 10px 13px;
+        }
+      }
+      @media (max-width: 354px) {
+        li:not([aria-current]) .label {
+          display: none;
+        }
+        .content {
+          padding: 24px 15px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .reel {
+          animation: roll 38s linear infinite;
+          transform-origin: center;
+          transform-box: fill-box;
+        }
+        @keyframes roll {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header>
+        <div class="row brand">
+          <img src="__STUDIO_ICON__" width="36" height="36" alt="" />
+          youtube-studio-mcp
+        </div>
+        <button
+          id="theme"
+          class="symbol"
+          aria-label="Switch color theme"
+          title="Switch color theme"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            class="moon"
+          >
+            <path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z" />
+          </svg>
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            class="sun"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"
+            />
+          </svg>
+        </button>
+      </header>
+      <main>
+        <aside>
+          <ol aria-label="Connection progress">
+            <li aria-current="step">
+              <span>1</span>
+              <div class="label">Google Cloud</div>
+            </li>
+            <li>
+              <span>2</span>
+              <div class="label">Sign in</div>
+            </li>
+            <li>
+              <span>3</span>
+              <div class="label">Confirm</div>
+            </li>
+          </ol>
+          <svg class="art" viewBox="0 0 360 324" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0.22" y2="1">
+                <stop stop-color="#ffce87" />
+                <stop offset="1" stop-color="#ff6239" />
+              </linearGradient>
+              <linearGradient id="beam">
+                <stop stop-color="#fff3c5" />
+                <stop offset="1" stop-color="#ffdc90" stop-opacity=".2" />
+              </linearGradient>
+              <pattern
+                id="dots"
+                width="4"
+                height="4"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="2" cy="2" r=".7" fill="#551820" opacity=".39" />
+              </pattern>
+              <g id="spool">
+                <circle
+                  r="48"
+                  fill="#341923"
+                  stroke="#fd724b"
+                  stroke-width="3"
+                />
+                <circle
+                  r="42"
+                  stroke="#7e3531"
+                  stroke-width="1.5"
+                  fill="none"
+                />
+                <g fill="#f36442" class="reel">
+                  <circle cy="-27" r="10.5" />
+                  <circle cx="23.38" cy="-13.5" r="10.5" />
+                  <circle cx="23.38" cy="13.5" r="10.5" />
+                  <circle cy="27" r="10.5" />
+                  <circle cx="-23.38" cy="13.5" r="10.5" />
+                  <circle cx="-23.38" cy="-13.5" r="10.5" />
+                </g>
+                <circle r="8" fill="#ffb571" />
+                <circle r="3" fill="#28141b" />
+              </g>
+            </defs>
+            <path d="M-20 240 390 99v240H-20Z" fill="#9c3329" />
+            <circle cx="171" cy="206" r="154" fill="url(#sky)" />
+            <path d="M0 308 360 223v105H0Z" fill="#e24a2d" />
+            <path d="M0 308 360 223v105H0Z" fill="url(#dots)" />
+            <g transform="rotate(-9 156 180)">
+              <path d="M263 132 420 55v212l-157-56z" fill="url(#beam)" />
+              <path
+                d="M156 215 43 370m117-158 18 174m-17-172 123 171"
+                stroke="#321921"
+                stroke-width="16"
+              />
+              <path
+                d="M170 220 272 343m-108-120 12 141M149 222 62 350"
+                stroke="#843932"
+                stroke-width="3"
+              />
+              <rect
+                x="126"
+                y="197"
+                width="69"
+                height="42"
+                rx="13"
+                fill="#321921"
+                stroke="#ff8153"
+                stroke-width="3"
+              />
+              <path
+                d="M135 231 62 268"
+                stroke="#321921"
+                stroke-width="8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M55 271 12 293"
+                stroke="#321921"
+                stroke-width="14"
+                stroke-linecap="round"
+              />
+              <path d="M188 149h53l42-22v87l-42-21h-53Z" fill="#331821" />
+              <path
+                d="M230 153v35m7-35v35m42-56v76"
+                stroke="#914232"
+                stroke-width="3"
+              />
+              <path
+                d="M225 117C321 35 190-4 288-45"
+                fill="none"
+                stroke="#f66140"
+                stroke-width="15"
+              />
+              <path
+                d="M225 117C321 35 190-4 288-45"
+                fill="none"
+                stroke="#391b21"
+                stroke-width="6"
+                stroke-dasharray="5 6"
+              />
+              <path d="M96 88v61h107V88z" fill="#321721" />
+              <rect
+                x="55"
+                y="125"
+                width="166"
+                height="93"
+                rx="17"
+                fill="#321a22"
+                stroke="#fb7650"
+                stroke-width="3"
+              />
+              <rect
+                x="66"
+                y="135"
+                width="118"
+                height="70"
+                rx="9"
+                fill="#49232a"
+              />
+              <circle cx="125" cy="170" r="25" fill="#ff6943" />
+              <path d="M119 157v26l19-13Z" fill="#ffedbd" />
+              <path
+                d="M196 151h12m-12 8h12m-12 8h12m-12 8h12"
+                stroke="#b65c42"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <circle cx="202" cy="196" r="5" fill="#ffc185" />
+              <use href="#spool" transform="translate(95 89)" />
+              <use href="#spool" transform="translate(192 89) rotate(23)" />
+            </g>
+            <g fill="#ffdda6">
+              <path d="M32 46q1 14 14 14-13 1-14 14-1-13-14-14 13 0 14-14" />
+              <path d="M299 36q1 20 18 20-17 1-18 20-1-19-18-20 17 0 18-20" />
+              <circle cx="331" cy="90" r="3" />
+              <circle cx="62" cy="18" r="2" />
+            </g>
+          </svg>
+        </aside>
+        <div class="content">
+          <p id="notice" role="alert" tabindex="-1" hidden></p>
+          <p id="loading" role="status">Opening local setup…</p>
+          <section id="client" hidden>
+            <h1 tabindex="-1">Connect your channel</h1>
+            <p class="lead">
+              Start with your own Google Cloud project. You’ll need one Desktop
+              app file for all your accounts and channels.
+            </p>
+            <button class="action" id="start">
+              Set up Google Cloud
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+                <path d="M2 10h15m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+            <div class="divider">Already have your Desktop JSON?</div>
+            <div id="picker"></div>
+          </section>
+          <input type="file" id="file" accept=".json,application/json" hidden />
+          <button class="drop" id="choose" hidden>
+            <svg
+              width="27"
+              height="27"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"
+              /></svg
+            ><strong>Choose JSON file</strong><small>or drop it here</small>
+          </button>
+          <section id="guide" hidden>
+            <div class="row">
+              <button id="leave" class="link">← Back to start</button
+              ><small id="count"></small>
+            </div>
+            <div class="steps" aria-hidden="true">
+              <button disabled></button><button disabled></button
+              ><button disabled></button><button disabled></button
+              ><button disabled></button>
+            </div>
+            <h1 tabindex="-1"></h1>
+            <p class="lead"></p>
+            <div id="scopes" hidden>
+              <div class="row">
+                <label for="level">Channel access</label
+                ><select id="level">
+                  <option value="read">Read</option>
+                  <option value="publish">Publish</option>
+                  <option value="full">Full</option>
+                </select>
+              </div>
+              <p class="small" id="levelHelp"></p>
+              <label class="member" hidden
+                ><input type="checkbox" id="guideMembers" /> Include membership
+                data</label
+              >
+              <button class="link" id="copy">Copy scope list</button>
+              <pre
+                id="scopeText"
+                hidden
+                style="white-space: pre-wrap; font-size: 12px"
+              ></pre>
+            </div>
+            <div class="links"></div>
+            <p class="small" id="tip"></p>
+            <div id="finalPicker"></div>
+            <div class="nav">
+              <button class="secondary" id="prev">Back</button
+              ><button class="action" id="next">Next</button>
+            </div>
+          </section>
+          <section id="signin" hidden>
+            <h1 tabindex="-1">Choose channel access</h1>
+            <p class="lead" id="signinLead"></p>
+            <details id="help" hidden>
+              <summary>Adding an email or changing permissions?</summary>
+              <p class="small">
+                For apps in Testing, add the new email to
+                <a
+                  href="https://console.cloud.google.com/auth/audience"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Audience → Test users ↗</a
+                >. Add new permissions in
+                <a
+                  href="https://console.cloud.google.com/auth/scopes"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Data Access ↗</a
+                >
+                before signing in.
+              </p>
+            </details>
+            <fieldset aria-label="Access level">
+              <label class="choice"
+                ><input type="radio" name="access" value="read" /><span
+                  ><b>Read</b
+                  ><small>View content, analytics and reports.</small></span
+                ></label
+              >
+              <label class="choice"
+                ><input type="radio" name="access" value="publish" /><span
+                  ><b>Publish</b
+                  ><small
+                    >Read, upload, schedule new videos and set
+                    thumbnails.</small
+                  ></span
+                ></label
+              >
+              <label class="choice"
+                ><input type="radio" name="access" value="full" /><span
+                  ><b>Full</b
+                  ><small
+                    >Publish, edit, delete, moderate, manage live streams and
+                    view revenue.</small
+                  ></span
+                ></label
+              >
+            </fieldset>
+            <label class="member" hidden
+              ><input type="checkbox" id="members" /> Include membership data
+              for eligible channels</label
+            >
+            <button class="action" id="sign">Continue with Google ↗</button>
+            <div class="row">
+              <span id="project"></span
+              ><button class="link" id="change">Change file</button>
+            </div>
+          </section>
+          <section id="identity" hidden>
+            <h1 tabindex="-1">Confirm your email</h1>
+            <p class="lead">
+              Google returned a Brand Account for this channel. Sign in with the
+              Google email that manages it to group your channels correctly.
+            </p>
+            <div class="box"></div>
+            <button class="action" id="email">Verify Google email ↗</button>
+            <button class="link reset">Choose another channel</button>
+          </section>
+          <section id="confirm" hidden>
+            <h1 tabindex="-1">Check your connection</h1>
+            <p class="lead">
+              Make sure this email manages the channel shown below.
+            </p>
+            <div class="box"></div>
+            <button class="action" id="confirmButton">Connect channel</button>
+            <button class="link reset">Choose another channel</button>
+          </section>
+          <section id="done" hidden>
+            <svg
+              id="success"
+              width="48"
+              height="48"
+              viewBox="0 0 48 48"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            >
+              <circle cx="24" cy="24" r="21" />
+              <path d="m13 24 7 7 15-15" />
+            </svg>
+            <h1 tabindex="-1">Channel connected</h1>
+            <div class="box"></div>
+            <p>
+              You can close this tab. Ask your assistant to verify the channel
+              or connect another one.
+            </p>
+          </section>
+        </div>
+      </main>
+      <footer>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <rect x="4" y="8" width="12" height="10" rx="2" />
+          <path d="M6.5 8V5a3.5 3.5 0 0 1 7 0v3M10 12v2" /></svg
+        >Local setup · Keep your JSON file and sign-in link private.
+      </footer>
+    </div>
+    <script>
+      "use strict";
+      const $ = (s) => document.querySelector(s),
+        all = (s) => [...document.querySelectorAll(s)];
+      const key = location.hash.slice(1) || sessionStorage.getItem("setup");
+      history.replaceState(null, "", "/");
+      if (key) sessionStorage.setItem("setup", key);
+      const dark = sessionStorage.getItem("dark");
+      document.documentElement.classList.toggle(
+        "dark",
+        dark === null
+          ? matchMedia("(prefers-color-scheme: dark)").matches
+          : dark === "true",
+      );
+      $("#theme").onclick = () =>
+        sessionStorage.setItem(
+          "dark",
+          String(document.documentElement.classList.toggle("dark")),
+        );
+      let model = {},
+        busy = false,
+        step = 0;
+      function warn(text) {
+        const note = $("#notice");
+        note.textContent = text || "";
+        note.hidden = !text;
+        if (text) note.focus();
+      }
+      function show(stage, focus = true) {
+        $("#loading").hidden = true;
+        for (const section of all("section"))
+          section.hidden = section.id !== stage;
+        const at = {
+          client: 0,
+          guide: 0,
+          signin: 1,
+          identity: 1,
+          confirm: 2,
+          done: 3,
+        }[stage];
+        all("li").forEach((li, i) => {
+          li.classList.toggle("complete", i < at);
+          li.querySelector("span").textContent = i < at ? "✓" : String(i + 1);
+          if (i === at) li.setAttribute("aria-current", "step");
+          else li.removeAttribute("aria-current");
+        });
+        if (focus) $("#" + stage + " h1").focus({ preventScroll: true });
+      }
+      function picker(slot) {
+        $(slot).append($("#choose"));
+        $("#choose").hidden = false;
+      }
+      function access(level, members) {
+        $("#level").value = level;
+        $("input[value=" + level + "]").checked = true;
+        if (members !== undefined)
+          $("#guideMembers").checked = $("#members").checked = members;
+        all(".member").forEach((label) => (label.hidden = level !== "full"));
+        $("#levelHelp").textContent = $("input[value=" + level + "]")
+          .closest("label")
+          .querySelector("small").textContent;
+        $("#scopeText").hidden = true;
+        $("#copy").textContent = "Copy scope list";
+      }
+      function render(data, focus) {
+        model = data;
+        const {
+          stage,
+          account,
+          expected,
+          channel,
+          identity,
+          projectId,
+          locked,
+        } = data;
+        if (stage === "client") picker("#picker");
+        if (stage === "signin") {
+          $("#signinLead").textContent =
+            (expected ? "Reconnect " + expected + ". " : "") +
+            (account
+              ? "Sign in as " + account + ". "
+              : "Choose one Google account and one channel. ") +
+            "Allow all requested permissions.";
+          $("#project").textContent = projectId || "Desktop app";
+          $("#change").hidden = locked;
+          $("#help").hidden = !locked;
+        }
+        if (channel) {
+          const box = $("#" + stage + " .box");
+          box.replaceChildren();
+          for (const [tag, value] of [
+            ["h2", channel.title],
+            ["p", channel.handle],
+            ["code", channel.channelId],
+            ["p", identity || channel.account],
+            [
+              "p",
+              "Access · " +
+                channel.access +
+                (channel.memberships ? " + memberships" : ""),
+            ],
+          ]) {
+            if (value) {
+              const node = document.createElement(tag);
+              node.textContent = value;
+              box.append(node);
+            }
+          }
+          $("#confirmButton").hidden = !!data.duplicate;
+          $("#confirmButton").textContent = expected
+            ? "Save connection"
+            : "Connect channel";
+        }
+        if (stage === "done") sessionStorage.removeItem("setup");
+        show(stage, focus);
+        warn(
+          data.duplicate
+            ? "Already connected. Use reconnect_channel to change access."
+            : data.error,
+        );
+      }
+      async function submit(action, options = {}) {
+        if (busy) return;
+        warn("");
+        busy = true;
+        const buttons = all("section:not([hidden]) button:not(:disabled)");
+        buttons.forEach((b) => (b.disabled = true));
+        try {
+          const response = await fetch("/setup", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-setup-key": key || "",
+            },
+            body: JSON.stringify({ action, ...options }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            warn(data.error);
+            return;
+          }
+          if (data.location) {
+            if (new URL(data.location).origin !== "https://accounts.google.com")
+              throw Error();
+            location.assign(data.location);
+            return;
+          }
+          if (action === "status" || action === "reset")
+            access(data.access, data.memberships);
+          render(data, action !== "status");
+        } catch {
+          warn(
+            "Local setup is unavailable or has expired. Ask to start a new connection.",
+          );
+        } finally {
+          busy = false;
+          $("#loading").hidden = true;
+          buttons.forEach((b) => (b.disabled = false));
+        }
+      }
+      async function file(f) {
+        if (!f) return;
+        if (f.size > 24576 || !f.name.toLowerCase().endsWith(".json"))
+          return warn(
+            "Choose the Desktop JSON file downloaded from Google Cloud.",
+          );
+        try {
+          await submit("client", { json: await f.text() });
+        } catch {
+          warn("Could not read the file. Choose it again.");
+        }
+      }
+      $("#choose").onclick = () => $("#file").click();
+      $("#file").onchange = (e) => {
+        file(e.target.files[0]);
+        e.target.value = "";
+      };
+      for (const name of ["dragover", "dragleave", "drop"]) {
+        document.addEventListener(name, (e) => {
+          e.preventDefault();
+          const target = $("#choose");
+          const inside = target.contains(e.target);
+          target.classList.toggle("over", inside && name === "dragover");
+          if (name === "drop" && inside) file(e.dataTransfer.files[0]);
+        });
+      }
+      const steps = [
+        [
+          "Create a Google Cloud project",
+          "This project gives your installation its own permissions and API quota. Create one project for all your channels, or select an existing one.",
+          [["Create project", "projectcreate"]],
+          "Choose a name, click Create, then select that project at the top of Google Cloud. Use it for every step.",
+        ],
+        [
+          "Enable the YouTube APIs",
+          "Open each service and click Enable. If you see Manage, it’s already on.",
+          [
+            ["YouTube Data API v3", "apis/library/youtube.googleapis.com"],
+            [
+              "YouTube Analytics API",
+              "apis/library/youtubeanalytics.googleapis.com",
+            ],
+            [
+              "YouTube Reporting API",
+              "apis/library/youtubereporting.googleapis.com",
+            ],
+          ],
+          "Data connects your channel. Analytics provides metrics. Reporting provides bulk CSV files.",
+        ],
+        [
+          "Add your Google accounts",
+          "Open Branding and select Get started. Enter an app name, your support email and contact email. Choose External for multiple accounts and finish setup. Personal limits the project to one account.",
+          [
+            ["Open Branding", "auth/branding"],
+            ["Open Audience", "auth/audience"],
+          ],
+          "In Audience → Test users, add each Google email you’ll connect. While the app is in Testing, Google may require sign-in again after 7 days.",
+        ],
+        [
+          "Add permissions",
+          "Pick your access level. In Data Access, open Add or remove scopes. Paste the copied list under Manually add scopes, then select Add to table, Update and Save.",
+          [["Open Data Access", "auth/scopes"]],
+          "You can grant a different level to each channel. Add any extra scopes here before increasing access later.",
+        ],
+        [
+          "Download your Desktop JSON",
+          "Create an OAuth client. For Application type choose Desktop app, enter a name and click Create. If asked about an agent, select the option that matches your use. Download the JSON before closing the dialog.",
+          [["Create OAuth client", "auth/clients/create"]],
+          "Return here and select the downloaded file. Keep it private.",
+        ],
+      ];
+      function guide(i) {
+        warn("");
+        step = i;
+        const [title, description, links, hint] = steps[i];
+        $("#count").textContent = i + 1 + " of " + steps.length;
+        all(".steps button").forEach((b, j) =>
+          b.classList.toggle("active", j <= i),
+        );
+        $("#guide h1").textContent = title;
+        $("#guide .lead").textContent = description;
+        $("#scopes").hidden = i !== 3;
+        $("#tip").textContent = hint;
+        $("#guide .links").replaceChildren(
+          ...links.map(([label, path]) => {
+            const a = document.createElement("a");
+            a.href = "https://console.cloud.google.com/" + path;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className = "secondary";
+            a.textContent = label;
+            const arrow = document.createElement("span");
+            arrow.textContent = "↗";
+            a.append(arrow);
+            return a;
+          }),
+        );
+        $("#prev").hidden = !i;
+        $("#next").hidden = i === steps.length - 1;
+        $("#next").textContent = [
+          "Next · Enable APIs",
+          "Next · Add accounts",
+          "Next · Permissions",
+          "Next · Desktop app",
+          "",
+        ][i];
+        if (i === 4) picker("#finalPicker");
+        else picker("#picker");
+        show("guide");
+      }
+      $("#copy").onclick = async () => {
+        const v = $("#level").value;
+        const scopes = [
+          "userinfo.email",
+          "youtube.readonly",
+          "yt-analytics.readonly",
+        ];
+        if (v !== "read") scopes.push("youtube.upload");
+        if (v === "full") {
+          scopes.push(
+            "youtube",
+            "youtube.force-ssl",
+            "yt-analytics-monetary.readonly",
+          );
+          if ($("#guideMembers").checked)
+            scopes.push("youtube.channel-memberships.creator");
+        }
+        const list = scopes
+          .map((s) => "https://www.googleapis.com/auth/" + s)
+          .join("\n");
+        try {
+          await navigator.clipboard.writeText(list);
+          $("#copy").textContent = "✓ Scopes copied";
+        } catch {
+          $("#scopeText").textContent = list;
+          $("#scopeText").hidden = false;
+        }
+      };
+      function home() {
+        warn("");
+        picker("#picker");
+        show("client");
+      }
+      $("#start").onclick = () => guide(0);
+      $("#leave").onclick = $("#change").onclick = home;
+      $("#prev").onclick = () => guide(step - 1);
+      $("#next").onclick = () => guide(step + 1);
+      $("#level").onchange = (e) => access(e.target.value);
+      all("input[name=access]").forEach(
+        (r) => (r.onchange = () => access(r.value)),
+      );
+      $("#guideMembers").onchange = $("#members").onchange = (e) =>
+        access($("#level").value, e.target.checked);
+      $("#sign").onclick = () =>
+        submit("signin", {
+          access: $("#level").value,
+          memberships: $("#members").checked,
+        });
+      $("#email").onclick = () => submit("identity");
+      $("#confirmButton").onclick = () => submit("confirm");
+      all(".reset").forEach((b) => (b.onclick = () => submit("reset")));
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted && model.stage !== "done") submit("status");
+      });
+      submit("status");
+    </script>
+  </body>
+</html>

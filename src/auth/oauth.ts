@@ -106,7 +106,16 @@ export async function clientConfig(file?: string) {
   return { raw, clientId, clientSecret };
 }
 
-export async function authorize(file?: string, access: Access = "read") {
+export async function authorize(
+  file?: string,
+  access: Access = "read",
+  expectedChannel?: string,
+) {
+  if (expectedChannel !== undefined && !/^UC[\w-]{22}$/.test(expectedChannel))
+    throw new Error("Invalid expected channel ID.");
+  const existing = readProfile();
+  if (expectedChannel && existing && existing.channelId !== expectedChannel)
+    throw new Error("The existing login belongs to a different channel.");
   const { raw, clientId, clientSecret } = await clientConfig(file);
   const state = randomBytes(32).toString("base64url");
   const callback = await loopback(state);
@@ -161,6 +170,10 @@ export async function authorize(file?: string, access: Access = "read") {
     const channel = response.data.items?.[0];
     if (!channel?.id || response.data.items?.length !== 1)
       throw new Error("Choose exactly one YouTube channel.");
+    if (expectedChannel && channel.id !== expectedChannel)
+      throw new Error(
+        "Selected channel differs from the requested channel. No login saved.",
+      );
     const p: Profile = {
       id: randomUUID(),
       access,

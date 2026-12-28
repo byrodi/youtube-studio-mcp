@@ -1,4 +1,3 @@
-import { confirmAction } from "../../lib/confirm.ts";
 import { runTool, toolText } from "../../lib/errors.ts";
 import { commentIdSchema } from "../../schemas/common.ts";
 import type { ToolRegistrar } from "../types.ts";
@@ -18,7 +17,6 @@ export const registerDeleteComment: ToolRegistrar = (server, { clients }) => {
     async ({ commentId }) =>
       runTool(
         async () => {
-          await confirmAction("Permanently delete this comment", [commentId]);
           await clients.data.comments.delete({ id: commentId });
           return commentId;
         },

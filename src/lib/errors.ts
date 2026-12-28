@@ -67,6 +67,8 @@ export function toolJson(value: unknown): CallToolResult {
   };
 }
 
+export class UploadLimitExceeded extends Error {}
+
 export async function runTool<T>(
   fn: () => Promise<T>,
   onSuccess: (value: T) => CallToolResult,
@@ -75,6 +77,11 @@ export async function runTool<T>(
     const value = await fn();
     return onSuccess(value);
   } catch (err) {
+    if (err instanceof UploadLimitExceeded)
+      return {
+        ...toolError("YouTube HTTP 400 (uploadLimitExceeded)"),
+        structuredContent: { code: "uploadLimitExceeded" },
+      };
     return toolError(formatGoogleError(err));
   }
 }

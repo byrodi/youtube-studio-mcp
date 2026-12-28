@@ -3,6 +3,7 @@ import type { YouTubeClients } from "../clients/youtube.ts";
 
 export interface ToolContext {
   clients: YouTubeClients;
+  restrictDirectWrites?: boolean;
   profile?: import("../auth/store.ts").Profile;
 }
 

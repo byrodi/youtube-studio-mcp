@@ -11,9 +11,7 @@ export const uploadSchema = z.strictObject({
   filePath: z
     .string()
     .min(1)
-    .describe(
-      "MP4, MOV, M4V or WebM filename inside the configured media folder.",
-    ),
+    .describe("Local MP4, MOV, M4V or WebM file path. Use an absolute path."),
   title: z
     .string()
     .trim()
@@ -32,10 +30,24 @@ export const uploadSchema = z.strictObject({
     .datetime({ offset: true })
     .optional()
     .describe("Future RFC3339 time with zone, only with private visibility."),
-  madeForKids: z.boolean().describe("Explicit audience choice from the user."),
+  madeForKids: z.boolean().describe("Whether the video is made for children."),
   defaultLanguage: z.string().optional(),
   defaultAudioLanguage: z.string().optional(),
   containsSyntheticMedia: z.boolean().optional(),
+  recordingDetails: z.record(z.string(), z.unknown()).optional(),
+  paidProductPlacementDetails: z
+    .strictObject({ hasPaidProductPlacement: z.boolean() })
+    .optional(),
+  brandPartner: z.record(z.string(), z.unknown()).optional(),
+  localizations: z
+    .record(
+      z.string(),
+      z.object({ title: z.string(), description: z.string().optional() }),
+    )
+    .optional(),
+  license: z.enum(["youtube", "creativeCommon"]).optional(),
+  embeddable: z.boolean().optional(),
+  publicStatsViewable: z.boolean().optional(),
   notifySubscribers: z.boolean().default(false),
 });
 export function metadata(input: z.infer<typeof uploadSchema>) {
@@ -75,7 +87,16 @@ export function metadata(input: z.infer<typeof uploadSchema>) {
       defaultLanguage,
       defaultAudioLanguage,
     },
+    ...(input.paidProductPlacementDetails && {
+      paidProductPlacementDetails: input.paidProductPlacementDetails,
+    }),
+    ...(input.recordingDetails && { recordingDetails: input.recordingDetails }),
+    ...(input.brandPartner && { brandPartner: input.brandPartner }),
+    ...(input.localizations && { localizations: input.localizations }),
     status: {
+      license: input.license,
+      embeddable: input.embeddable,
+      publicStatsViewable: input.publicStatsViewable,
       privacyStatus,
       publishAt,
       selfDeclaredMadeForKids: madeForKids,
@@ -89,7 +110,7 @@ export const registerUploadVideo: ToolRegistrar = (server, { profile }) => {
     {
       title: "Upload or resume a video",
       description:
-        "Upload a local file with explicit user authorization. Default private. Repeat the same arguments after interruption. Never republish automatically.",
+        "Upload a local video. Defaults to private. Repeat the same arguments to resume an interrupted upload.",
       inputSchema: uploadSchema,
       annotations: {
         readOnlyHint: false,

@@ -1,7 +1,10 @@
-import { confirmAction } from "../../lib/confirm.ts";
 import { z } from "zod";
 import { runTool, toolJson, toolText } from "../../lib/errors.ts";
-import { playlistIdSchema, videoIdSchema } from "../../schemas/common.ts";
+import {
+  playlistIdSchema,
+  singleTargetId,
+  videoIdSchema,
+} from "../../schemas/common.ts";
 import type { ToolRegistrar } from "../types.ts";
 
 export const registerManagePlaylistItems: ToolRegistrar = (
@@ -29,8 +32,7 @@ export const registerManagePlaylistItems: ToolRegistrar = (
           .describe(
             "0-based position. Optional when action='add' (defaults to end). Required when action='reorder'.",
           ),
-        playlistItemId: z
-          .string()
+        playlistItemId: singleTargetId
           .optional()
           .describe(
             "PlaylistItem ID (not video ID). Required when action='remove' or action='reorder'.",
@@ -97,7 +99,6 @@ export const registerManagePlaylistItems: ToolRegistrar = (
                 "`playlistItemId` is required when action='remove'.",
               );
             }
-            await confirmAction("Remove this playlist item", [playlistItemId]);
             await clients.data.playlistItems.delete({ id: playlistItemId });
             return { kind: "removed" as const, id: playlistItemId };
           }

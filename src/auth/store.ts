@@ -100,13 +100,18 @@ export function encryptedFile(dir: string, id: string, hex: string) {
   };
 }
 
-function entry<T>(service: string, schema: z.ZodType<T>) {
+export function entry<T>(
+  service: string,
+  schema: z.ZodType<T>,
+  directory = stateDir,
+  account = "desktop-" + profileName,
+) {
   if (!/^[a-zA-Z0-9.-]{1,120}$/.test(service))
     throw new Error("Invalid service label.");
   function backend() {
     const key = process.env.YOUTUBE_STUDIO_KEY;
-    if (key !== undefined) return encryptedFile(stateDir, service, key);
-    return new Entry(service, "desktop-" + profileName, {
+    if (key !== undefined) return encryptedFile(directory, service, key);
+    return new Entry(service, account, {
       linux: { store: "secret-service" },
     });
   }

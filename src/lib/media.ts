@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
-import { lstat, open, realpath, type FileHandle } from "node:fs/promises";
+import { lstat, open, type FileHandle } from "node:fs/promises";
 import { inbox, windows } from "../platform.ts";
-import { basename, extname, join } from "node:path";
+import { basename, extname, resolve, isAbsolute } from "node:path";
 
 export { inbox };
 const mime: Record<string, string> = {
@@ -9,6 +9,8 @@ const mime: Record<string, string> = {
   ".mov": "video/quicktime",
   ".m4v": "video/mp4",
   ".webm": "video/webm",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -22,10 +24,18 @@ export type Media = {
   mimeType: string;
   fingerprint: string;
 };
-type Kind = "video" | "image" | "caption" | "banner" | "watermark" | "playlist";
+type Kind =
+  "video" | "image" | "caption" | "banner" | "watermark" | "playlist" | "post";
 
 function validHeader(ext: string, h: Buffer) {
   switch (ext) {
+    case ".gif":
+      return /^GIF8[79]a/.test(h.toString("ascii", 0, 6));
+    case ".webp":
+      return (
+        h.toString("ascii", 0, 4) === "RIFF" &&
+        h.toString("ascii", 8, 12) === "WEBP"
+      );
     case ".png":
       return h.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"));
     case ".jpg":
@@ -52,17 +62,21 @@ export async function media<T>(
   use: (item: Media) => Promise<T>,
   root = inbox,
 ) {
-  const name = basename(path);
-  const target = join(root, name);
   if (
-    !name ||
-    (path !== name && path !== target) ||
-    name.startsWith(".") ||
-    /[\\:\x00-\x1f]/.test(name)
-  )
+    !path ||
+    /[\x00-\x1f]/.test(path) ||
+    (/^[a-z][a-z+.-]*:/i.test(path) &&
+      !(windows && /^[a-z]:[\\/]/i.test(path))) ||
+    /^(?:\\\\|\/\/)/.test(path)
+  ) {
     throw new Error(
-      "Use a filename directly inside the configured media folder.",
+      "Provide a local file path. URLs and UNC paths are unsupported.",
     );
+  }
+  const name = basename(path);
+  const target = isAbsolute(path) ? resolve(path) : resolve(root, path);
+  if (!name || (windows && name.includes(":")))
+    throw new Error("Invalid media filename.");
   const ext = extname(name).toLowerCase();
   const mimeType = mime[ext];
   const imageLimit = {
@@ -70,12 +84,13 @@ export async function media<T>(
     banner: 6,
     watermark: 1,
     playlist: 50,
+    post: 16,
     video: 0,
     caption: 0,
   }[kind];
   if (
     imageLimit &&
-    kind !== "image" &&
+    kind !== "post" &&
     !["image/jpeg", "image/png"].includes(mimeType ?? "")
   )
     throw new Error("Use a JPEG or PNG file.");
@@ -86,19 +101,11 @@ export async function media<T>(
       : mimeType.startsWith((imageLimit ? "image" : kind) + "/"))
   )
     throw new Error("Unsupported file extension.");
-  const same = (a: string, b: string) =>
-    windows ? a.toLowerCase() === b.toLowerCase() : a === b;
   if (windows && /^(con|prn|aux|nul|com[0-9]|lpt[0-9])\./i.test(name))
     throw new Error("Reserved device name.");
-  if (!same(await realpath(root), root))
-    throw new Error("Media folder cannot be a symbolic link.");
   const before = await lstat(target);
-  if (
-    !before.isFile() ||
-    before.nlink !== 1 ||
-    !same(await realpath(target), target)
-  )
-    throw new Error("Invalid media file or link.");
+  if (!before.isFile() || before.nlink !== 1)
+    throw new Error("Choose a regular file, not a link.");
   const file = await open(
     target,
     windows
@@ -110,13 +117,11 @@ export async function media<T>(
     if (
       !st.isFile() ||
       st.nlink !== 1 ||
-      (!windows && st.uid !== process.getuid?.()) ||
       before.dev !== st.dev ||
       before.ino !== st.ino ||
-      !st.size ||
-      !same(await realpath(target), target)
+      !st.size
     )
-      throw new Error("Expected a regular file owned by you, without links.");
+      throw new Error("Expected a regular file without links.");
     if (imageLimit && st.size > imageLimit * 1024 * 1024)
       throw new Error("Image exceeds " + imageLimit + " MiB.");
     if (kind === "caption" && st.size > 20 * 1024 * 1024)

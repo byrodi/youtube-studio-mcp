@@ -1,5 +1,6 @@
 import table from "../operations.json" with { type: "json" };
 import type { Access } from "../auth/store.ts";
+import { singleTargetId } from "../schemas/common.ts";
 export const operations: Record<
   string,
   {
@@ -26,12 +27,14 @@ export function prepare(
   mode: Access,
   query: Record<string, string>,
   resource?: Record<string, unknown>,
+  catalog?: typeof operations,
 ) {
-  const route = operations[id];
+  const routes = catalog ?? operations;
+  const route = Object.hasOwn(routes, id) ? routes[id] : undefined;
   if (
     !route ||
-    !available(mode).includes(id) ||
-    route.tool !== "channel_operation"
+    (mode !== "full" && route.access !== "read" && route.access !== mode) ||
+    (!catalog && route.tool !== "channel_operation")
   )
     throw new Error(
       "Unsupported operation for this profile. See describe_operation.",
@@ -80,37 +83,29 @@ export function prepare(
     )
       throw new Error("Use time order for this comment query.");
   }
-  let confirmId: unknown;
-  if (method === "DELETE") confirmId = query.id ?? query.jobId;
-  if (id === "watermarks.unset") confirmId = query.channelId;
-  if (id === "liveChatBans.insert")
-    confirmId = (
-      resource?.snippet as { bannedUserDetails?: { channelId?: string } }
-    )?.bannedUserDetails?.channelId;
-  if (id === "videos.reportAbuse") confirmId = resource?.videoId;
-  if (id === "abuseReports.insert")
-    confirmId = (resource?.subject as { id?: string })?.id;
-  if (
-    id === "liveBroadcasts.transition" ||
-    id === "liveChatMessages.transition"
-  )
-    confirmId = query.id;
-  const confirm =
-    method === "DELETE" ||
-    [
-      "watermarks.unset",
-      "liveChatBans.insert",
-      "videos.reportAbuse",
-      "abuseReports.insert",
-      "liveBroadcasts.transition",
-      "liveChatMessages.transition",
-    ].includes(id);
-  if (
-    confirm &&
-    (typeof confirmId !== "string" || !/^[-\w=]{1,250}$/.test(confirmId))
-  )
-    throw new Error("One target ID is required.");
-  return { url, method, confirmId: confirm ? String(confirmId) : undefined };
+  if (method === "DELETE") singleTargetId.parse(query.id ?? query.jobId);
+  switch (id) {
+    case "watermarks.unset":
+      singleTargetId.parse(query.channelId);
+      break;
+    case "liveChatBans.insert":
+      singleTargetId.parse(
+        (resource?.snippet as { bannedUserDetails?: { channelId?: string } })
+          ?.bannedUserDetails?.channelId,
+      );
+      break;
+    case "videos.reportAbuse":
+      singleTargetId.parse(resource?.videoId);
+      break;
+    case "abuseReports.insert":
+      singleTargetId.parse((resource?.subject as { id?: string })?.id);
+      break;
+    case "comments.setModerationStatus":
+    case "liveBroadcasts.transition":
+    case "liveChatMessages.transition":
+      singleTargetId.parse(query.id);
+  }
+  return { url, method };
 }
 export function downloadUrl(raw: string) {
   const url = new URL(raw);
@@ -142,6 +137,9 @@ export async function request(
     redirect: "error",
     signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
   });
+  return checkedResponse(res, url);
+}
+export async function checkedResponse(res: Response, url: URL) {
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as {
       error?: {
@@ -157,6 +155,18 @@ export async function request(
         "Enable " +
           url.host +
           " in the Google Cloud project for this OAuth client.",
+      );
+    if (reason === "quotaExceeded" || reason === "dailyLimitExceeded")
+      throw Error(
+        "Google project quota exhausted. Check YouTube API quotas in Google Cloud.",
+      );
+    if (reason === "uploadLimitExceeded")
+      throw Error(
+        "This channel has reached its upload limit. Wait before retrying.",
+      );
+    if (res.status === 403 && url.pathname.includes("/posts"))
+      throw Error(
+        "YouTube denied post access. Posts require an approved Google Cloud project and channel permissions.",
       );
     if (reason === "liveStreamingNotEnabled")
       throw new Error(

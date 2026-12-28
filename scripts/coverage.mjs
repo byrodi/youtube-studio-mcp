@@ -1,3 +1,4 @@
+import { routes } from "../src/studio/catalog.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -118,7 +119,11 @@ for (const [host, version, prefix] of sources) {
             }
           : {}),
       };
-      rows.push([id, access, "`" + tool + "`"]);
+      rows.push([
+        id,
+        access,
+        "`" + (routes[id]?.tool ?? "Review new method") + "`",
+      ]);
     }
     for (const c of Object.values(resource.resources ?? {})) visit(c);
   }
@@ -151,9 +156,15 @@ const json =
 const text =
   "# YouTube API coverage\n\n" +
   sorted.length +
-  " mapped methods, " +
+  " mapped Discovery methods, " +
   Object.keys(exclusions).length +
-  " explicit exclusions. This inventory measures route coverage. It does not imply live verification of every operation or feature parity with the Studio website. Access depends on Google permissions, eligibility and quotas. Partner delegation parameters are excluded.\n\nUse `describe_operation` for the available parameters and request fields. Live chat streaming returns one short server stream per call. Continue with the last page token. For large reports use `download_report` with the job and report IDs.\n\n[Google retirement notice for comments.markAsSpam](https://developers.google.com/youtube/data/revision_history) · [Run the comparison](../scripts/coverage.mjs) with `npm run api:check`. To review catalog changes run `node scripts/coverage.mjs --write` locally and inspect the diff before committing. Runtime tools use the checked-in table only.\n\n" +
+  " explicit exclusions. There are also five documented pilot methods outside Discovery for a total of 98 callable operations. All methods use the same permission checks in their named tool and in `execute_operation`. This inventory measures route coverage. It does not imply live verification of every operation or feature parity with the Studio website. Access depends on Google permissions, eligibility and quotas. Partner delegation parameters are excluded.\n\nUse `describe_operation` for the available parameters and request fields. Live chat streaming returns one short server stream per call. Continue with the last page token. For large reports use `download_report` with the job and report IDs.\n\n[Google retirement notice for comments.markAsSpam](https://developers.google.com/youtube/data/revision_history) · [Run the comparison](../scripts/coverage.mjs) with `npm run api:check`. To review catalog changes run `node scripts/coverage.mjs --write` locally and inspect the diff before committing. Runtime tools use the checked-in table only.\n\n" +
+  "## [Posts pilot](https://developers.google.com/youtube/data/reference/rest/v3/posts)\n\nRequires an approved Google Cloud project. Post comment threads can be queried with `postId`. Posts publish immediately.\n\n| Method | Minimum access | Entry point |\n| --- | --- | --- |\n" +
+  Object.entries(routes)
+    .filter(([id]) => id.startsWith("posts."))
+    .map(([id, r]) => "| " + id + " | " + r.access + " | `" + r.tool + "` |")
+    .join("\n") +
+  "\n\n" +
   sections.join("\n\n") +
   "\n";
 for (const [file, data] of [

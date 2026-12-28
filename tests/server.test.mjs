@@ -6,13 +6,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 test(
-  "bundled stdio handshake, tools and disconnected operation",
+  "legacy bundled stdio handshake, tools and disconnected operation",
   { timeout: 8000 },
   async (t) => {
     const home = await mkdtemp(join(tmpdir(), "studio-mcp-"));
     const child = spawn(process.execPath, ["dist/youtube.cjs"], {
       env: {
         HOME: home,
+        YOUTUBE_STUDIO_PROFILE: "default",
         USERPROFILE: home,
         LOCALAPPDATA: home,
         XDG_STATE_HOME: home,
@@ -42,11 +43,15 @@ test(
         return msg.result ?? { isError: !!msg.error };
       }
     }
-    await send("initialize", {
+    const init = await send("initialize", {
       protocolVersion: "2025-11-25",
       capabilities: {},
       clientInfo: { name: "test", version: "1" },
     });
+    assert.doesNotMatch(
+      init.instructions,
+      /approval|ask once|full access mode/i,
+    );
     await send("notifications/initialized", {}, true);
     const { tools } = await send("tools/list", {});
     assert.ok(
@@ -96,6 +101,10 @@ test("client configuration uses absolute paths, unique names and omits secrets",
       },
     );
     assert.ok(!value.includes(secret));
+    assert.doesNotMatch(
+      value,
+      /approval_mode|approval_policy|autoApprove|alwaysAllow/i,
+    );
     return value;
   };
   const id = "youtube-studio-sample";

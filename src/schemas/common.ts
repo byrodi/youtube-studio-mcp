@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+// Never let a comma-separated list through a single-target action.
+export const singleTargetId = z
+  .string()
+  .regex(/^[-\w=.]{1,250}$/, "One target ID is required.");
+
 export const videoIdSchema = z
   .string()
   .regex(/^[A-Za-z0-9_-]{11}$/)
@@ -15,8 +20,7 @@ export const playlistIdSchema = z
   .min(8)
   .describe("YouTube playlist ID.");
 
-export const commentIdSchema = z
-  .string()
+export const commentIdSchema = singleTargetId
   .min(8)
   .describe("YouTube comment ID.");
 

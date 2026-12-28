@@ -63,10 +63,73 @@ for (const access of ["read", "publish", "full"]) {
       );
       assert.ok(!plan.url.href.includes("%7B"));
       if (access !== "full") assert.equal(plan.method, "GET");
-      if (plan.method === "DELETE") assert.equal(plan.confirmId, "example");
+      if (plan.method === "DELETE") {
+        const key = r.params.includes("jobId") ? "jobId" : "id";
+        assert.throws(() =>
+          prepare(id, access, { ...query, [key]: "x,y" }, body),
+        );
+      }
     }
   });
 }
+test("legacy tools dispatch once without interaction and still validate targets", async () => {
+  const methods = new Map();
+  const calls = [];
+  const record = (key) => async () => {
+    calls.push(key);
+  };
+  const clients = {
+    data: {
+      videos: { delete: record("video") },
+      comments: {
+        delete: record("comment"),
+        setModerationStatus: record("moderate"),
+      },
+      playlistItems: { delete: record("item") },
+    },
+  };
+  registerAllTools(
+    {
+      registerTool(name, config, handler) {
+        methods.set(name, { config, handler });
+      },
+    },
+    { profile: { access: "full" }, clients },
+  );
+  for (const [name, args] of [
+    ["delete_video", { videoId: "abcdefghijk" }],
+    ["delete_comment", { commentId: "sample-comment" }],
+    [
+      "moderate_comment",
+      { commentIds: ["sample-comment"], status: "rejected", banAuthor: true },
+    ],
+    [
+      "manage_playlist_items",
+      {
+        action: "remove",
+        playlistId: "PLexample",
+        playlistItemId: "sample-item",
+      },
+    ],
+  ]) {
+    const { config, handler } = methods.get(name);
+    assert.equal(config.annotations.destructiveHint, true);
+    assert.equal(config.annotations.readOnlyHint, false);
+    const result = await handler(args);
+    assert(!result.isError);
+  }
+  assert.deepEqual(calls, ["video", "comment", "moderate", "item"]);
+  assert.throws(() =>
+    methods
+      .get("delete_comment")
+      .config.inputSchema.commentId.parse("first,second"),
+  );
+  assert.throws(() =>
+    methods
+      .get("manage_playlist_items")
+      .config.inputSchema.playlistItemId.parse("first,second"),
+  );
+});
 test("block unknown routes, URLs, overrides, off-profile writes and multi-target deletes", () => {
   for (const id of [
     "channels.delete",

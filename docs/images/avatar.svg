@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>YouTube Studio MCP</title>
+  <defs>
+    <linearGradient id="body" x1="0" x2=".28" y1="0" y2="1">
+      <stop stop-color="#ff7845"/>
+      <stop offset="1" stop-color="#ec3027"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#body)" d="M6 34h78q6 0 6 6v30q0 20-20 20H26Q6 90 6 70Z"/>
+  <path fill="#aa1930" d="M6 30h13q0 4 5 4h41L6 44Z"/>
+  <g transform="rotate(-11 6 34)">
+    <path d="M6 34v-8q0-9 9-9h66q9 0 9 9v4q0 4-4 4Z" fill="#df2228"/>
+    <path d="M12 34 24 17h12L24 34Zm23 0 12-17h12L47 34Zm23 0 12-17h11q.5 0 1 .06L70 34Z" fill="#ffd391"/>
+  </g>
+  <path d="M36 50c0-4 3.8-6 7.2-4l22 12.5c3.4 2 3.4 6 0 8L43.2 79c-3.4 2-7.2 0-7.2-4Z" fill="#fff6de"/>
+</svg>
