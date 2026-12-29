@@ -29,3 +29,5 @@ client*.json
 
 accounts.json
 accounts.lock*
+/.local/codex-plugin/.mcp.json
+shared-http/endpoint.json

@@ -126,6 +126,8 @@ async function bundle(label) {
       "docs/images/avatar.svg",
       "docs/images/studio.svg",
       "dist/youtube.cjs",
+      "dist/youtube-shared.cjs",
+      ...(os === "macos" ? ["scripts/shared-macos.mjs"] : []),
     ]) {
       const path = join(root, f);
       await mkdir(dirname(path), { recursive: true });

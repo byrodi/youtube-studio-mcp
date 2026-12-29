@@ -59,9 +59,68 @@ For encrypted files, inject `YOUTUBE_STUDIO_KEY` as 32 random bytes encoded in 6
 
 Setup listens on a random loopback port for up to 30 minutes. Use `setup --no-browser` in a private local terminal to show the one-time setup link if automatic launch is unavailable. The browser must reach the same loopback address. For headless use, provide a private tunnel to that exact port. Do not expose the wizard to the network.
 
+## Share one server across sessions
+
+The optional shared endpoint uses Streamable HTTP on IPv4 loopback. Several clients can use the same local account store at once. The endpoint serves the catalog built from the stdio tool definitions. A tool call loads the Studio runtime. Transfers and pending browser sign-ins keep it alive. After five idle minutes the runtime unloads. Discovery requests leave that deadline unchanged.
+
+| Mode | Platforms | What stays idle |
+| --- | --- | --- |
+| Foreground listener | Windows, macOS, Linux | One listener process. Its Studio worker thread exits. |
+| Socket activation | macOS with launchd, Linux with a systemd user manager | The OS holds the socket. The entire Studio process exits. |
+| Original stdio | All builds | The client owns the process lifetime. |
+
+Use absolute media paths in shared mode. The local header key permits access to the same tools as stdio. Keep the entire client configuration private. Avoid forwarding the port, synchronizing these files or sharing them in a repository. Use a single registration for this server in each client.
+
+### Foreground listener
+
+Use Node from the extracted archive or a local Node.js 24+ installation in a source checkout. Replace `NODE` below with the path to the executable. Run these commands from the package root.
+
+```text
+NODE dist/youtube-shared.cjs init
+NODE dist/youtube-shared.cjs listen
+```
+
+Run `init` once. It writes a private `shared-http/endpoint.json` inside the [Studio data directory](#storage-and-headless-hosts) and prints its path and the loopback address. Start `listen` once per user before opening your clients. Keep the terminal open. Stop it with Ctrl+C after active calls finish. A second listener on the same address fails safely.
+
+For a Codex plugin, merge the entry from `endpoint.json` into the private `.mcp.json` and refresh the installed copy. For a direct Codex registration, set `url`, `http_headers` and `tool_timeout_sec` from that entry under `[mcp_servers.youtube-studio-mcp]`. Remove the old `command` and `args` for that entry. Other clients need Streamable HTTP and custom headers. Restart clients that have cached the old transport. Check `youtube_status` without live verification. Keep your original configuration for rollback.
+
+### macOS socket activation
+
+For a private local plugin using the default account store and macOS Keychain, run the installer with the paths to its source and installed configurations. Each must contain a plain `youtube-studio-mcp` stdio entry for this copy of `dist/youtube.cjs serve` and the same Node executable. Use your actual marketplace paths and version. This mode handles registration directly and needs no foreground listener.
+
+```sh
+bin/node scripts/shared-macos.mjs install /path/to/plugin/.mcp.json /path/to/installed/.mcp.json
+bin/node scripts/shared-macos.mjs status
+```
+
+In a checkout, use `node` in place of `bin/node` after building. The per-user LaunchAgent is named `com.byrodi.youtube-studio-mcp`. Its settings and configuration backups are in `~/Library/Application Support/youtube-studio-mcp/shared/launchd.json`. Keep the installation in place. To restore stdio, wait until status shows `Waiting for a connection` and run `bin/node scripts/shared-macos.mjs remove`.
+
+### Linux socket activation
+
+Run `init` once as above and register the resulting client entry. Leave the foreground listener stopped. Create two files in `~/.config/systemd/user`. Use the actual numeric port from `endpoint.json` and the permanent absolute executable and script paths. Set the same storage options in both environments if you customized the data directory or credential backend.
+
+`youtube-studio-mcp.socket`
+
+```ini
+[Socket]
+ListenStream=127.0.0.1:PORT
+
+[Install]
+WantedBy=sockets.target
+```
+
+`youtube-studio-mcp.service`
+
+```ini
+[Service]
+ExecStart="/absolute/path/bin/node" "/absolute/path/dist/youtube-shared.cjs" systemd
+```
+
+Run `systemctl --user daemon-reload` and `systemctl --user enable --now youtube-studio-mcp.socket`. To roll back, restore the client configuration and run `systemctl --user disable --now youtube-studio-mcp.socket` after the service goes idle. With either socket supervisor, a catalog check can wake the handler briefly. It exits after one second of inactivity when no tool ran.
+
 ## Media
 
-Use an absolute local path in any folder readable by the server, or a path relative to the server's working directory. Supply regular files. URLs, UNC paths, symlinks, hard links and inline media are rejected. YouTube validates the actual media and determines channel eligibility.
+Use an absolute local path in any folder readable by the server. With stdio you can also use paths relative to the server's working directory. Supply regular files. URLs, UNC paths, symlinks, hard links and inline media are rejected. YouTube validates the actual media and determines channel eligibility.
 
 | Asset | Supported input |
 | --- | --- |

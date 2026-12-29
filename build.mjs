@@ -1,14 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { studioCatalog } from "./scripts/shared-catalog.mjs";
 import { html, icon } from "./src/studio/view.ts";
 
 // Keep both notices with standalone copies of the bundled server.
 const notices = await Promise.all(
   ["LICENSE", "THIRD_PARTY_NOTICES"].map((file) => readFile(file, "utf8")),
 );
-await build({
-  entryPoints: ["src/index.ts"],
-  outfile: "dist/youtube.cjs",
+const options = {
   platform: "node",
   format: "cjs",
   target: "node24",
@@ -30,4 +29,15 @@ await build({
   legalComments: "eof",
   minify: false,
   sourcemap: false,
+};
+await build({
+  ...options,
+  entryPoints: ["src/index.ts"],
+  outfile: "dist/youtube.cjs",
+});
+await build({
+  ...options,
+  entryPoints: ["src/shared/main.ts"],
+  outfile: "dist/youtube-shared.cjs",
+  define: { STUDIO_CATALOG: JSON.stringify(await studioCatalog()) },
 });

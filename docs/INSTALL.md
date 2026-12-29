@@ -16,13 +16,15 @@ Use a [GitHub release](https://github.com/byrodi/youtube-studio-mcp/releases) ta
 | Windows | windows-x64.zip | windows-arm64.zip |
 | Linux with glibc | linux-x64.tar.gz | linux-arm64.tar.gz |
 
-The filenames begin with youtube-studio-mcp-v followed by the release version and a hyphen. For example, `youtube-studio-mcp-v2.0.0-macos-arm64.tar.gz`.
+The filenames begin with youtube-studio-mcp-v followed by the release version and a hyphen. For example, `youtube-studio-mcp-v2.1.0-macos-arm64.tar.gz`.
 
 Verify SHA-256 against the listed filename with `shasum -a 256` on macOS, `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256` on Windows. Stop on a mismatch. A matching digest checks download integrity. It does not authenticate the publisher. Use only a trusted release and respect system security prompts.
 
 Extract the entire archive under a permanent directory owned by the user. Keep bin, dist and node_modules together. Suggested locations include `~/Library/Application Support/youtube-studio-mcp/releases/VERSION` on macOS, `%LOCALAPPDATA%\youtube-studio-mcp\releases\VERSION` on Windows and `~/.local/opt/youtube-studio-mcp/VERSION` on Linux. Avoid temporary folders, the checkout and cloud-synced paths. Never replace a running installation in place.
 
 ### 2. Register a single local stdio server
+
+Stdio is the default. For several sessions on one machine, you can instead [configure a shared local endpoint](setup.md#share-one-server-across-sessions) with the bundled runtime. Continue with step 3 after registering the endpoint.
 
 ROOT below means the absolute extracted directory containing VERSION. NODE is `ROOT/bin/node` on macOS or Linux and `ROOT\bin\node.exe` on Windows. CLI is `ROOT/dist/youtube.cjs`. Use argument arrays so paths with spaces remain intact.
 

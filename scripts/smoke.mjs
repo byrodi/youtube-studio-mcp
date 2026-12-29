@@ -1,3 +1,4 @@
+import { checkShared } from "./smoke-shared.mjs";
 // Exercise a fresh copy using only its runtime and files, outside this checkout.
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
@@ -32,6 +33,7 @@ try {
     ? join(root, "bin", process.platform === "win32" ? "node.exe" : "node")
     : process.execPath;
   const cli = join(root, "dist", "youtube.cjs");
+  await checkShared(executable, root, manifest.version);
   const run = (...args) => execFileSync(executable, [cli, ...args], options);
   assert.equal(run("--version").trim(), manifest.version);
   assert.equal(JSON.parse(run("status")).configured, false);

@@ -6,6 +6,8 @@ Manage YouTube channels from a local MCP client on macOS, Windows or Linux. Conn
 
 [Install with your assistant](docs/INSTALL.md) · [API coverage](docs/api.md) · [Setup and troubleshooting](docs/setup.md) · [Security](SECURITY.md)
 
+Use [one shared server](docs/setup.md#share-one-server-across-sessions) across sessions on Windows, macOS and Linux. It loads Studio on the first tool call and releases the runtime after five idle minutes.
+
 ## Connect your first channel
 
 Ask your assistant to connect a YouTube channel. The local wizard walks you through creating your own Google Cloud project, enabling the APIs and choosing a Desktop app JSON file. If you already have that file, choose it directly. Keep credentials out of chat.

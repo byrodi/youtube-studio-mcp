@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { isAbsolute } from "node:path";
 import { z } from "zod";
 import { modes } from "../auth/store.ts";
 import { runTool, toolJson } from "../lib/errors.ts";
@@ -21,7 +22,7 @@ import { revoke, verify } from "./google.ts";
 import { launch, setup } from "./setup.ts";
 import { icon } from "./view.ts";
 
-export const version = "2.0.0";
+export const version = "2.1.0";
 export function status() {
   const state = registry();
   return {
@@ -102,7 +103,9 @@ function params(id: string) {
   return shape;
 }
 
-export function studioServer() {
+export type KeepAlive = (work: Promise<unknown>) => void;
+
+export function studioServer(keepAlive?: KeepAlive) {
   const server = new McpServer(
     {
       name: "youtube-studio-mcp",
@@ -117,8 +120,12 @@ export function studioServer() {
   const pending = new Set<() => void>();
   const start = async (options: Parameters<typeof setup>[0]) => {
     const session = await setup(options);
-    pending.add(session.close);
-    void session.done.then(() => pending.delete(session.close));
+    // A browser login outlives the HTTP exchange that opened it.
+    if (keepAlive) keepAlive(session.done);
+    else {
+      pending.add(session.close);
+      void session.done.then(() => pending.delete(session.close));
+    }
     if (
       process.env.YOUTUBE_STUDIO_NO_BROWSER === "1" ||
       !(await launch(session.url))
@@ -148,11 +155,16 @@ export function studioServer() {
     server.registerTool(
       name,
       { description, inputSchema, annotations },
-      async (args, ctx) =>
-        runTool(
-          async () => run(args as z.infer<z.ZodObject<S>>, ctx.mcpReq.signal),
-          toolJson,
-        ),
+      async (args, ctx) => {
+        const work = runTool(async () => {
+          const path = (args as { filePath?: string }).filePath;
+          if (keepAlive && path && !isAbsolute(path))
+            throw Error("Use an absolute filePath on the shared MCP host.");
+          return run(args as z.infer<z.ZodObject<S>>, ctx.mcpReq.signal);
+        }, toolJson);
+        keepAlive?.(work);
+        return work;
+      },
     );
   }
   register(
